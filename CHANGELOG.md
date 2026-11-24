@@ -10,6 +10,7 @@ and this project adheres to
 
 ### Added
 
+- Add converting constructors from `Handle<Derived>` to `Handle<Base>` (#226).
 - Add `DynArray` constructors for input iterators and containers satisfying `std::ranges::range` concept.
 - Add STL-like constructors and methods for `DynArray`, `StaticArray`: `Resize()`, `Insert()`, `Erase()`, etc
 - Add `IRenderObject` (#194).
