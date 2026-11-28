@@ -47,14 +47,14 @@ public:
 
     template<typename U>
     requires std::is_convertible_v<U*, T*>
-    Handle(const Handle<U>& aOther) noexcept
+    explicit Handle(const Handle<U>& aOther) noexcept
     {
         BaseType::CopyConstructFrom(aOther);
     }
 
     template<typename U>
     requires std::is_convertible_v<U*, T*>
-    Handle(Handle<U>&& aOther) noexcept
+    explicit Handle(Handle<U>&& aOther) noexcept
     {
         BaseType::MoveConstructFrom(aOther);
     }
@@ -68,6 +68,13 @@ public:
         {
             BaseType::Destroy();
         }
+    }
+
+    template<typename U>
+    requires std::is_convertible_v<T*, U*>
+    operator const Handle<U>&() const noexcept
+    {
+        return *reinterpret_cast<const Handle<U>*>(this);
     }
 
     template<typename U>
