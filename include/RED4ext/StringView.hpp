@@ -13,6 +13,7 @@ struct StringView
 {
     constexpr StringView() noexcept;
     constexpr StringView(const char* aStr) noexcept;
+    constexpr StringView(const char* aStr, uint32_t aSize) noexcept;
     constexpr StringView(std::string_view aView) noexcept;
     StringView(const RED4ext::CString& aStr) noexcept;
 
