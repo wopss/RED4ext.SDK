@@ -40,7 +40,7 @@ RED4EXT_ASSERT_OFFSET(ArchiveGroup, basePath, 0x10);
 
 struct ResourceDepot
 {
-    virtual Memory::IAllocator GetAllocator() = 0;
+    virtual Memory::IAllocator* GetAllocator() = 0;
     virtual ~ResourceDepot() = 0;
     virtual void* RequestResource(void* aHandle, ResourcePath aPath, int32_t* aContext) = 0;
     virtual bool ResourceExists(ResourcePath aPath) = 0;
