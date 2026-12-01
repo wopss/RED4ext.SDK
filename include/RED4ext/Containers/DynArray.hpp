@@ -573,6 +573,12 @@ struct DynArray
     {
         return End();
     }
+
+    void push_back(ConstReference aItem)
+    {
+        EmplaceBack(aItem);
+    }
+
 #pragma endregion
 private:
     T* m_entries;        // 00
