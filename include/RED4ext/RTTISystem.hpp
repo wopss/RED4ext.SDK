@@ -24,7 +24,7 @@ struct IRTTISystem
     virtual CClass* GetClass(CName aName) = 0;                                                   // 10
     virtual CEnum* GetEnum(CName aName) = 0;                                                     // 18
     virtual CBitfield* GetBitfield(CName aName) = 0;                                             // 20
-    virtual void sub_28() = 0;                                                                   // 28
+    virtual CGlobalFunction* GetFunctionByHash(uint64_t aHash) = 0;                              // 28
     virtual CGlobalFunction* GetFunction(CName aName) = 0;                                       // 30
     virtual void sub_38() = 0;                                                                   // 38
     virtual void GetNativeTypes(DynArray<rtti::IType*>& aTypes) = 0;                             // 40
