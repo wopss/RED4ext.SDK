@@ -44,12 +44,6 @@ struct NodeRef
         return *this;
     }
 
-    constexpr NodeRef& operator=(const NodeRef& aRhs) noexcept
-    {
-        hash = aRhs.hash;
-        return *this;
-    }
-
     constexpr bool operator==(const NodeRef& aRhs) const noexcept
     {
         return hash == aRhs.hash;
