@@ -97,8 +97,7 @@ RED4EXT_INLINE RED4ext::ObjectPackageExtractorParams::ObjectPackageExtractorPara
 
 RED4EXT_INLINE RED4ext::ObjectPackageExtractor::ObjectPackageExtractor(
     const RED4ext::ObjectPackageExtractorParams& aParams)
-    : unk78(0)
-    , loader(nullptr)
+    : loader(nullptr)
     , disablePostLoad(false)
     , disableImports(false)
     , disablePreInitialization(false)
