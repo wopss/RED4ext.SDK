@@ -11,6 +11,7 @@ and this project adheres to
 ### Added
 
 - Add explicit converting constructors from `Handle<Derived>` to `Handle<Base>` (#226).
+- Add implicit conversion operators from `SharedPtr<Derived>` to `SharedPtr<Base>` (#240).
 - Add `DynArray` constructors for input iterators and containers satisfying `std::ranges::range` concept.
 - Add STL-like constructors and methods for `DynArray`, `StaticArray`: `Resize()`, `Insert()`, `Erase()`, etc
 - Add `IRenderObject` (#194).
@@ -29,6 +30,10 @@ and this project adheres to
 - Add `DynaArray::push_back` method for compatibility with `std::back_inserter` (#239).
 - Add `BlobSpan`, `BlobView`, `BitSetDynamic` native types (#239).
 - Add `CProperty` flags: `notSerializable`, `notSerializableInCookedMode`, `onlySerializableInCookedMode` (#239).
+- Add `PackageStream`, `PackageReadStream`, `PackageSerializer`, `PackageReader`, `PackageLayoutLoader`,
+  `PackageTableOfContent`, `PackageTableOfContentReader`, `PackageResourceIterator`, `PackageTableReader`,
+  `PackageTypeSerializerDictionary`, `PackageErrorReporter`, `PackageObjectLoaderJobDispatcher`,
+  `PackageResourceImportType` and `PackageSerializeTypeParameter` (#240).
 
 ### Changed
 
@@ -47,13 +52,22 @@ and this project adheres to
 - Move render types (`IRenderProxy`, `IRenderResource`, etc.) into respective files in `RED4ext/Rendering/` (#194).
 - Rename `ResourceRequest::unk17` property to `updateCache` (#238).
 - Update decoded functions of `gameITransactionSystem` (#238).
+- Rename `PackageHeader` to `Package` (#240).
+- Rename `PackageReader` to `PackageLayoutLoader` (#240).
+- Rename `ObjectPackageHeader` to `EntityLayout` (#240).
+- Rename `ObjectPackageReader` to `EntityLayoutLoader` (#240).
+- Rename `ObjectPackageExtractorParams` to `PackageObjectLoaderParameter` (#240).
+- Rename `ObjectPackageExtractor` to `PackageObjectLoader` (#240).
+- Replace `PackageObjectLoader` unknown fields (`unkF0` - `unk118`) with typed `UniquePtr`s, so its destructor releases
+  the owned objects (#240).
 
 ### Removed
 
 - Remove `ScriptInstance` alias, use `void*` instead (#193).
 - Remove implicit boolean conversion for `Span`, use `Span::IsEmpty()` instead.
 - Remove `ResourceRequest` constructor in favor of aggregate initialization (#238).
-- Remove redundant assignment operator for `CName`, which had prevented `CName` from being a trivially copyable (#239).
+- Remove redundant assignment operator for `CName`, which had prevented it from being a trivially copyable (#239).
+- Remove redundant assignment operator for `NodeRef`, which had prevented it from being a trivially copyable (#240).
 
 ### Fixed
 
