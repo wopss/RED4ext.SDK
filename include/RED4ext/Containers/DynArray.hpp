@@ -64,6 +64,13 @@ struct DynArray
         Assign(aFirst, aLast);
     }
 
+    template<std::bidirectional_iterator InputIt>
+    DynArray(InputIt aFirst, InputIt aLast, Memory::IAllocator* aAllocator = nullptr)
+        : DynArray(aAllocator)
+    {
+        Assign(aFirst, aLast);
+    }
+
     template<std::ranges::range TRange>
     DynArray(TRange&& aRange, Memory::IAllocator* aAllocator = nullptr)
         : DynArray(aAllocator)
@@ -130,6 +137,12 @@ struct DynArray
     }
 
     template<std::input_iterator InputIt>
+    void Assign(InputIt aFirst, InputIt aLast)
+    {
+        std::copy(aFirst, aLast, std::back_inserter(*this));
+    }
+
+    template<std::bidirectional_iterator InputIt>
     void Assign(InputIt aFirst, InputIt aLast)
     {
         if (aFirst == aLast)
@@ -242,7 +255,7 @@ struct DynArray
         return Emplace(aPos, aValue);
     }
 
-    template<std::input_iterator InputIt>
+    template<std::bidirectional_iterator InputIt>
     Iterator Insert(ConstIterator aPos, InputIt aFirst, InputIt aLast)
     {
         assert(IsInRange(aPos));
@@ -573,6 +586,12 @@ struct DynArray
     {
         return End();
     }
+
+    void push_back(ConstReference aItem)
+    {
+        EmplaceBack(aItem);
+    }
+
 #pragma endregion
 private:
     T* m_entries;        // 00

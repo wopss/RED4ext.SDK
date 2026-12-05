@@ -19,9 +19,8 @@ struct CString;
 struct PostLoadParams
 {
     bool disablePreInitialization; // 00
-    uint8_t pad01[0x8 - 0x1];      // 01
 };
-RED4EXT_ASSERT_SIZE(PostLoadParams, 0x8);
+RED4EXT_ASSERT_SIZE(PostLoadParams, 0x1);
 
 struct ISerializable
 {

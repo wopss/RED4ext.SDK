@@ -25,6 +25,10 @@ and this project adheres to
   `worldCollisionNode`, `worldInstancedMeshNode` and `worldCooked*Node`s (#234).
 - Add `ResourceBank`, a TTL based resource cache (#238).
 - Add `ResourceLoader::bank` property for accessing the loader's `ResourceBank` (#238).
+- Add `StringView` constructor accepting pointer and size (#239).
+- Add `DynaArray::push_back` method for compatibility with `std::back_inserter` (#239).
+- Add `BlobSpan`, `BlobView`, `BitSetDynamic` native types (#239).
+- Add `CProperty` flags: `notSerializable`, `notSerializableInCookedMode`, `onlySerializableInCookedMode` (#239).
 
 ### Changed
 
@@ -49,6 +53,7 @@ and this project adheres to
 - Remove `ScriptInstance` alias, use `void*` instead (#193).
 - Remove implicit boolean conversion for `Span`, use `Span::IsEmpty()` instead.
 - Remove `ResourceRequest` constructor in favor of aggregate initialization (#238).
+- Remove redundant assignment operator for `CName`, which had prevented `CName` from being a trivially copyable (#239).
 
 ### Fixed
 
@@ -64,6 +69,10 @@ and this project adheres to
   `ISerializable::sub_C0` and `ResourceToken` I/O context destruction.
 - Fix `CClass::sub_98` address hash and pass its missing `a5` argument (#235).
 - Fix `ISerializable` destructor not removing the object from the global registry (#238).
+- Fix `PostLoadParams` layout and size (#239).
+- Fix `ResourceDepot::GetAllocator` return type (#239).
+- Fix `DynArray` constructor, `DynArray::Insert` and `DynArray::Assign` where `std::input_iterator` was incorrectly
+  treated as a bidirectional iterator (#239).
 
 ## [1.0.0] - 2026-03-09
 

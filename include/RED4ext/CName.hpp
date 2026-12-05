@@ -58,12 +58,6 @@ struct CName
         return *this;
     }
 
-    constexpr CName& operator=(const CName& aRhs) noexcept
-    {
-        hash = aRhs.hash;
-        return *this;
-    }
-
     constexpr bool operator==(const CName& aRhs) const noexcept
     {
         return hash == aRhs.hash;

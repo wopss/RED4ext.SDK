@@ -133,8 +133,7 @@ struct ObjectPackageExtractor
 
     WeakPtr<ObjectPackageExtractor> self;           // 00
     PackageHeader header;                           // 10
-    DynArray<uint32_t> unk68;                       // 68
-    uint32_t unk78;                                 // 78
+    BitSetDynamic unk68;                            // 68
     RawBuffer unk80;                                // 80
     ResourceLoader* loader;                         // A0
     DynArray<Handle<ISerializable>> results;        // A8
@@ -155,6 +154,8 @@ struct ObjectPackageExtractor
 };
 RED4EXT_ASSERT_SIZE(ObjectPackageExtractor, 0x120);
 RED4EXT_ASSERT_OFFSET(ObjectPackageExtractor, header, 0x10);
+RED4EXT_ASSERT_OFFSET(ObjectPackageExtractor, unk68, 0x68);
+RED4EXT_ASSERT_OFFSET(ObjectPackageExtractor, unk80, 0x80);
 RED4EXT_ASSERT_OFFSET(ObjectPackageExtractor, results, 0xA8);
 RED4EXT_ASSERT_OFFSET(ObjectPackageExtractor, disablePostLoad, 0xB8);
 RED4EXT_ASSERT_OFFSET(ObjectPackageExtractor, disableImports, 0xB9);
