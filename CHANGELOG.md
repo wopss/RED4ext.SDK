@@ -26,6 +26,7 @@ and this project adheres to
 - Add `ResourceLoader::bank` property for accessing the loader's `ResourceBank` (#238).
 - Add `StringView` constructor accepting pointer and size (#239).
 - Add `DynaArray::push_back` method for compatibility with `std::back_inserter` (#239).
+- Add `BlobSpan`, `BlobView`, `BitSetDynamic` native types (#239).
 
 ### Changed
 
