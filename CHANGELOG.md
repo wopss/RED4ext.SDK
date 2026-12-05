@@ -27,6 +27,7 @@ and this project adheres to
 - Add `StringView` constructor accepting pointer and size (#239).
 - Add `DynaArray::push_back` method for compatibility with `std::back_inserter` (#239).
 - Add `BlobSpan`, `BlobView`, `BitSetDynamic` native types (#239).
+- Add `CProperty` flags: `notSerializable`, `notSerializableInCookedMode`, `onlySerializableInCookedMode` (#239).
 
 ### Changed
 
@@ -45,7 +46,6 @@ and this project adheres to
 - Move render types (`IRenderProxy`, `IRenderResource`, etc.) into respective files in `RED4ext/Rendering/` (#194).
 - Rename `ResourceRequest::unk17` property to `updateCache` (#238).
 - Update decoded functions of `gameITransactionSystem` (#238).
-- Update decoded `CProperty` flags (#239).
 
 ### Removed
 
