@@ -196,20 +196,20 @@ constexpr std::uint32_t Memory_PoolScript_vtbl = 0x600407D7;
 constexpr std::uint32_t OpcodeHandlers = 0x39532858;
 #pragma endregion
 
-#pragma region ObjectPackageExtractor
-constexpr std::uint32_t ObjectPackageExtractor_Initialize = 2318998714;
-constexpr std::uint32_t ObjectPackageExtractor_ExtractSync = 2038372664;
-constexpr std::uint32_t ObjectPackageExtractor_ExtractAsync = 3819248393;
+#pragma region PackageObjectLoader
+constexpr std::uint32_t PackageObjectLoader_Initialize = 2318998714;
+constexpr std::uint32_t PackageObjectLoader_LoadSync = 2038372664;
+constexpr std::uint32_t PackageObjectLoader_LoadAsync = 3819248393;
 #pragma endregion
 
-#pragma region ObjectPackageReader
-constexpr std::uint32_t ObjectPackageReader_ctor = 3628731410;
-constexpr std::uint32_t ObjectPackageReader_OnReadHeader = 1632836642;
-constexpr std::uint32_t ObjectPackageReader_ReadHeader = 1285757088;
+#pragma region EntityLayoutLoader
+constexpr std::uint32_t EntityLayoutLoader_ctor = 3628731410;
+constexpr std::uint32_t EntityLayoutLoader_OnReadUserLayout = 1632836642;
+constexpr std::uint32_t EntityLayoutLoader_Load = 1285757088;
 #pragma endregion
 
-#pragma region BasePackageReader
-constexpr std::uint32_t BasePackageReader_ReadHeader = 3410956665;
+#pragma region PackageLayoutLoader
+constexpr std::uint32_t PackageLayoutLoader_Load = 3410956665;
 #pragma endregion
 
 #pragma region ResourceDepot

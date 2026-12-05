@@ -27,11 +27,11 @@ struct AppearanceDefinition : ISerializable
     CName name;                                                           // 30
     CName parentAppearance;                                               // 38
     DynArray<DynArray<CName>> partsMasks;                                 // 40
-    DynArray<appearance::AppearancePart> partsValues;                     // 50
+    DynArray<AppearancePart> partsValues;                                 // 50
     RaRef<CMesh> proxyMesh;                                               // 60
     CName proxyMeshAppearance;                                            // 68
     RaRef<CResource> cookedDataPathOverride;                              // 70
-    DynArray<appearance::AppearancePartOverrides> partsOverrides;         // 78
+    DynArray<AppearancePartOverrides> partsOverrides;                     // 78
     red::TagList visualTags;                                              // 88
     red::TagList inheritedVisualTags;                                     // 98
     DynArray<game::HitRepresentationOverride> hitRepresentationOverrides; // A8
@@ -40,7 +40,7 @@ struct AppearanceDefinition : ISerializable
     uint8_t forcedLodDistance;                                            // E4
     uint8_t unkE5[0xF0 - 0xE5];                                           // E5
     DeferredDataBuffer compiledData;                                      // F0
-    ObjectPackageHeader compiledDataHeader;                               // 148
+    EntityLayout compiledDataHeader;                                      // 148
     DynArray<RaRef<CResource>> resolvedDependencies;                      // 1B8
     DynArray<RaRef<CResource>> looseDependencies;                         // 1C8
 };
