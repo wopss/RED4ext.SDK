@@ -5,129 +5,141 @@
 #include <RED4ext/Detail/AddressHashes.hpp>
 #include <RED4ext/Relocation.hpp>
 
-RED4EXT_INLINE RED4ext::PackageReader::PackageReader(void* aBuffer, uint32_t aSize)
+RED4EXT_INLINE uint64_t RED4ext::PackageStream::Read(void* aData, uint64_t aSize)
+{
+    position += OnRead(aData, aSize, position);
+
+    return position;
+}
+
+RED4EXT_INLINE uint64_t RED4ext::PackageStream::Write(void* aData, uint64_t aSize)
+{
+    if (aSize)
+    {
+        position += OnWrite(aData, aSize, position);
+    }
+
+    return position;
+}
+
+RED4EXT_INLINE void RED4ext::PackageStream::Seek(uint64_t aOffset)
+{
+    position = OnSeek(aOffset);
+}
+
+RED4ext::PackageLayoutLoader::PackageLayoutLoader(void* aBuffer, uint32_t aSize)
     : buffer(aBuffer)
     , size(aSize)
 {
 }
 
-RED4EXT_INLINE RED4ext::PackageReader::PackageReader(const DeferredDataBuffer& aBuffer)
+RED4EXT_INLINE RED4ext::PackageLayoutLoader::PackageLayoutLoader(const DeferredDataBuffer& aBuffer)
     : buffer(aBuffer.raw->data)
     , size(aBuffer.raw->size)
 {
 }
 
-RED4EXT_INLINE RED4ext::PackageReader::PackageReader(const DataBuffer& aBuffer)
+RED4EXT_INLINE RED4ext::PackageLayoutLoader::PackageLayoutLoader(const DataBuffer& aBuffer)
     : buffer(aBuffer.buffer.data)
     , size(aBuffer.buffer.size)
 {
 }
 
-RED4EXT_INLINE RED4ext::PackageReader::PackageReader(const RawBuffer& aBuffer)
+RED4EXT_INLINE RED4ext::PackageLayoutLoader::PackageLayoutLoader(const RawBuffer& aBuffer)
     : buffer(aBuffer.data)
     , size(aBuffer.size)
 {
 }
 
-RED4EXT_INLINE bool RED4ext::PackageReader::IsEmpty() const
+RED4EXT_INLINE bool RED4ext::PackageLayoutLoader::IsEmpty() const
 {
     return !buffer;
 }
 
-RED4EXT_INLINE void RED4ext::PackageReader::ReadHeader(RED4ext::PackageHeader& aOut)
+RED4EXT_INLINE void RED4ext::PackageLayoutLoader::Load(Package& aOut)
 {
-    using func_t = void (*)(PackageReader*, PackageHeader&);
-    static UniversalRelocFunc<func_t> func(Detail::AddressHashes::BasePackageReader_ReadHeader);
+    using func_t = void (*)(PackageLayoutLoader*, Package&);
+    static UniversalRelocFunc<func_t> func(Detail::AddressHashes::PackageLayoutLoader_Load);
 
     func(this, aOut);
 }
 
-RED4EXT_INLINE RED4ext::ObjectPackageHeader::ObjectPackageHeader()
+RED4EXT_INLINE RED4ext::EntityLayout::EntityLayout()
     : rootIndex(-1)
 {
 }
 
-RED4EXT_INLINE bool RED4ext::ObjectPackageHeader::IsEmpty() const
+RED4EXT_INLINE bool RED4ext::EntityLayout::IsEmpty() const
 {
     return cruids.IsEmpty();
 }
 
-RED4EXT_INLINE void RED4ext::ObjectPackageReader::OnReadHeader(uint64_t a1, uint64_t a2)
+RED4EXT_INLINE void RED4ext::EntityLayoutLoader::OnReadUserLayout(uint32_t aVersion, PackageStream& aStream)
 {
-    using func_t = void (*)(ObjectPackageReader*, uint64_t, uint64_t);
-    static UniversalRelocFunc<func_t> func(Detail::AddressHashes::ObjectPackageReader_OnReadHeader);
+    using func_t = void (*)(EntityLayoutLoader*, uint32_t, PackageStream&);
+    static UniversalRelocFunc<func_t> func(Detail::AddressHashes::EntityLayoutLoader_OnReadUserLayout);
 
-    func(this, a1, a2);
+    func(this, aVersion, aStream);
 }
 
-RED4EXT_INLINE void RED4ext::ObjectPackageReader::ReadHeader()
+RED4EXT_INLINE void RED4ext::EntityLayoutLoader::Load()
 {
-    using func_t = void (*)(ObjectPackageReader*, ObjectPackageHeader&);
-    static UniversalRelocFunc<func_t> func(Detail::AddressHashes::ObjectPackageReader_ReadHeader);
+    using func_t = void (*)(EntityLayoutLoader*, EntityLayout&);
+    static UniversalRelocFunc<func_t> func(Detail::AddressHashes::EntityLayoutLoader_Load);
 
-    func(this, header);
+    func(this, layout);
 }
 
-RED4EXT_INLINE void RED4ext::ObjectPackageReader::ReadHeader(RED4ext::ObjectPackageHeader& aOut)
+RED4EXT_INLINE void RED4ext::EntityLayoutLoader::Load(EntityLayout& aOut)
 {
-    using func_t = void (*)(ObjectPackageReader*, ObjectPackageHeader&);
-    static UniversalRelocFunc<func_t> func(Detail::AddressHashes::ObjectPackageReader_ReadHeader);
+    using func_t = void (*)(EntityLayoutLoader*, EntityLayout&);
+    static UniversalRelocFunc<func_t> func(Detail::AddressHashes::EntityLayoutLoader_Load);
 
     func(this, aOut);
 }
 
-RED4EXT_INLINE RED4ext::ObjectPackageExtractorParams::ObjectPackageExtractorParams(
-    const RED4ext::PackageHeader& aHeader)
-    : header(aHeader)
+RED4EXT_INLINE RED4ext::PackageObjectLoaderParameter::PackageObjectLoaderParameter(const Package& aHeader)
+    : package(aHeader)
     , loader(ResourceLoader::Get())
     , disablePostLoad(false)
     , disableImports(false)
     , disablePreInitialization(false)
     , unk63(0)
     , unk64(0)
-    , unk78(0)
 {
 }
 
-RED4EXT_INLINE RED4ext::ObjectPackageExtractorParams::ObjectPackageExtractorParams(
-    const RED4ext::ObjectPackageHeader& aHeader)
-    : ObjectPackageExtractorParams(aHeader.package)
+RED4EXT_INLINE RED4ext::PackageObjectLoaderParameter::PackageObjectLoaderParameter(const EntityLayout& aHeader)
+    : PackageObjectLoaderParameter(aHeader.package)
 {
 }
 
-RED4EXT_INLINE RED4ext::ObjectPackageExtractor::ObjectPackageExtractor(
-    const RED4ext::ObjectPackageExtractorParams& aParams)
+RED4EXT_INLINE RED4ext::PackageObjectLoader::PackageObjectLoader(const PackageObjectLoaderParameter& aParams)
     : loader(nullptr)
     , disablePostLoad(false)
     , disableImports(false)
     , disablePreInitialization(false)
     , unkBB(0)
     , unkBC(0)
-    , unkF0(nullptr)
-    , unkF8(nullptr)
-    , unk100(nullptr)
-    , unk108(nullptr)
-    , unk110(nullptr)
-    , unk118(nullptr)
 {
-    using func_t = void (*)(ObjectPackageExtractor*, const ObjectPackageExtractorParams&);
-    static UniversalRelocFunc<func_t> func(Detail::AddressHashes::ObjectPackageExtractor_Initialize);
+    using func_t = void (*)(PackageObjectLoader*, const PackageObjectLoaderParameter&);
+    static UniversalRelocFunc<func_t> func(Detail::AddressHashes::PackageObjectLoader_Initialize);
 
     func(this, aParams);
 }
 
-RED4EXT_INLINE void RED4ext::ObjectPackageExtractor::ExtractSync()
+RED4EXT_INLINE void RED4ext::PackageObjectLoader::LoadSync()
 {
-    using func_t = void (*)(ObjectPackageExtractor*);
-    static UniversalRelocFunc<func_t> func(Detail::AddressHashes::ObjectPackageExtractor_ExtractSync);
+    using func_t = void (*)(PackageObjectLoader*);
+    static UniversalRelocFunc<func_t> func(Detail::AddressHashes::PackageObjectLoader_LoadSync);
 
     func(this);
 }
 
-RED4EXT_INLINE RED4ext::JobHandle RED4ext::ObjectPackageExtractor::ExtractAsync()
+RED4EXT_INLINE RED4ext::JobHandle RED4ext::PackageObjectLoader::LoadAsync()
 {
-    using func_t = void (*)(ObjectPackageExtractor*, JobHandle&);
-    static UniversalRelocFunc<func_t> func(Detail::AddressHashes::ObjectPackageExtractor_ExtractAsync);
+    using func_t = void (*)(PackageObjectLoader*, JobHandle&);
+    static UniversalRelocFunc<func_t> func(Detail::AddressHashes::PackageObjectLoader_LoadAsync);
 
     JobHandle job;
     func(this, job);
