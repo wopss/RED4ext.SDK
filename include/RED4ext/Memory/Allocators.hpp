@@ -23,9 +23,7 @@ struct AllocationResult
 };
 RED4EXT_ASSERT_SIZE(AllocationResult, 0x10);
 
-struct Vault;
-
-// The game inlines Vault::Free into a pointer-range dispatch between three backing stores.
+// The game inlines Vault::Free into a dispatch on the address ranges served by each block allocator.
 inline void VaultFree(Vault* aVault, AllocationResult& aAllocation)
 {
     using func_t = void (*)(void*, AllocationResult&);
@@ -33,20 +31,20 @@ inline void VaultFree(Vault* aVault, AllocationResult& aAllocation)
     static UniversalRelocFunc<func_t> freeMedium(Detail::AddressHashes::Memory_Vault_FreeMedium);
     static UniversalRelocFunc<func_t> freeLarge(Detail::AddressHashes::Memory_Vault_FreeLarge);
 
-    auto vault = reinterpret_cast<uintptr_t*>(aVault);
-    auto address = reinterpret_cast<uintptr_t>(aAllocation.memory);
+    const auto address = reinterpret_cast<uintptr_t>(aAllocation.memory);
+    const auto IsInRange = [address](uintptr_t aBegin, uintptr_t aEnd) { return address - aBegin < aEnd - aBegin; };
 
-    if (address - vault[0x1920] < vault[0x1921] - vault[0x1920])
+    if (IsInRange(aVault->smallBlocksBegin, aVault->smallBlocksEnd))
     {
         freeSmall(aVault, aAllocation);
     }
-    else if (address - vault[0x19B5] < vault[0x19B6] - vault[0x19B5])
+    else if (IsInRange(aVault->mediumBlocksBegin, aVault->mediumBlocksEnd))
     {
-        freeMedium(&vault[0x19B0], aAllocation);
+        freeMedium(aVault->mediumAllocator, aAllocation);
     }
     else
     {
-        freeLarge(&vault[0x19C8], aAllocation);
+        freeLarge(aVault->largeAllocator, aAllocation);
     }
 }
 

@@ -127,6 +127,10 @@ constexpr std::uint32_t AllocatorPimpl_CreateResource = 3629263545UL;
 constexpr std::uint32_t Handle_ctor = 0xBA0C115D;
 #pragma endregion
 
+#pragma region IOContext
+constexpr std::uint32_t IOContext_Flags = 1356861293UL;
+#pragma endregion
+
 #pragma region IRenderProxy
 constexpr std::uint32_t IRenderProxy_sub_00 = 302583262UL;
 constexpr std::uint32_t IRenderProxy_sub_08 = 3505328647UL;
@@ -230,7 +234,6 @@ constexpr std::uint32_t ResourceReference_Reset = 0x2308246B;
 #pragma region ResourceToken
 constexpr std::uint32_t ResourceToken_Fetch = 0x8C0918CA;
 constexpr std::uint32_t ResourceToken_OnLoaded = 0xEB4B25AB;
-constexpr std::uint32_t ResourceToken_CancelFlags = 1356861293UL;
 constexpr std::uint32_t ResourceToken_DestructUnk38 = 0xE4551DBE;
 #pragma endregion
 

@@ -16,10 +16,10 @@ struct Vault
     uintptr_t smallBlocksBegin;              // C900 - Address range served by the small block allocator
     uintptr_t smallBlocksEnd;                // C908
     uint8_t unkC910[0xCD80 - 0xC910];        // C910
-    uint8_t unkCD80[0x28];                   // CD80 - Start of the medium block allocator
+    uint8_t mediumAllocator[0x28];           // CD80 - Medium block allocator, continues until CE40
     uintptr_t mediumBlocksBegin;             // CDA8 - Address range served by the medium block allocator
     uintptr_t mediumBlocksEnd;               // CDB0
-    uint8_t unkCDB8[0xCE40 - 0xCDB8];        // CDB8 - Medium block allocator lock is at CE00
+    uint8_t unkCDB8[0xCE40 - 0xCDB8];        // CDB8 - Rest of the medium block allocator, its lock is at CE00
     uint8_t largeAllocator[0xD180 - 0xCE40]; // CE40 - Large block allocator
     PoolRegistry poolRegistry;               // D180
 };
