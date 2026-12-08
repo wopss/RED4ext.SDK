@@ -19,6 +19,7 @@ and this project adheres to
 - Add parallel jobs support to `JobQueue` (#204).
 - Add template utilities on `Variant` to set/get primitive types (#219).
 - Add support for game version 2.5 (`RED4EXT_V1_RUNTIME_VERSION_2_50`).
+- Add support for game version 2.51 (`RED4EXT_V1_RUNTIME_VERSION_2_51`).
 - Add `CStackFrame` destructor and the frame call map fields introduced in 2.5.
 - Add `BufferView`, `BufferIterator` and `TDataBuffer` for reading data buffers (#234).
 - Add decoded `worldStreamingSector`, `worldCompiledSector`, `worldCompiledNodeInstanceSetupInfoBuffer`,

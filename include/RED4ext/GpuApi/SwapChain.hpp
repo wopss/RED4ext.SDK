@@ -37,7 +37,7 @@ struct SSwapChainData
                                               // same value, auto-incremented on each call.
     Microsoft::WRL::ComPtr<ID3D12Resource> backBuffers[MaxBackBuffers]; // 68
     D3D12_CPU_DESCRIPTOR_HANDLE backBufferRtvs[MaxBackBuffers];         // 80
-    Microsoft::WRL::Wrappers::Event presentFenceEvent;          // 98 - Event signaled on presentFence completion.
+    Microsoft::WRL::Wrappers::Event presentFenceEvent; // 98 - Event signaled on presentFence completion.
 };
 RED4EXT_ASSERT_SIZE(SSwapChainData, 0xa8);
 RED4EXT_ASSERT_OFFSET(SSwapChainData, swapChain, 0x00);

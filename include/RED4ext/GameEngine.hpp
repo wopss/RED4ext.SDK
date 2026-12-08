@@ -117,7 +117,7 @@ struct CBaseEngine
     virtual void sub_A0() = 0;                                                                  // A0
     virtual void sub_A8() = 0;                                                                  // A8
     virtual void sub_B0() = 0;                                                                  // B0
-    virtual void sub_B8() = 0;                                                                  // B8 - Previous B8 removed in 2.51
+    virtual void sub_B8() = 0;                                                                  // B8
     virtual void sub_C0() = 0;                                                                  // C0
     virtual void sub_C8() = 0;                                                                  // C8
     virtual void sub_D0() = 0;                                                                  // D0

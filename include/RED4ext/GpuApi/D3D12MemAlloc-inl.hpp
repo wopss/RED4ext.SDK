@@ -31,8 +31,8 @@ RED4EXT_INLINE HRESULT D3D12MA::Allocator::CreateResource(const ALLOCATION_DESC*
         const D3D12_CLEAR_VALUE* optimizedClearValue;
     };
 
-    using func_t = HRESULT (*)(void*, const ALLOCATION_DESC*, const CreateResourceParams&, Allocation**, REFIID,
-                               void**);
+    using func_t =
+        HRESULT (*)(void*, const ALLOCATION_DESC*, const CreateResourceParams&, Allocation**, REFIID, void**);
     static const RED4ext::UniversalRelocFunc<func_t> func(
         RED4ext::Detail::AddressHashes::AllocatorPimpl_CreateResource);
 
