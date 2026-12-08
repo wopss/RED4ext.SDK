@@ -88,18 +88,30 @@ RED4EXT_INLINE RED4ext::JobHandle::~JobHandle()
 
 RED4EXT_INLINE void RED4ext::JobHandle::Join(const JobHandle& aOther)
 {
-    using func_t = void (*)(JobHandle*, const JobHandle&);
-    static UniversalRelocFunc<func_t> func(Detail::AddressHashes::JobHandle_Join);
+    if (!aOther.internal || !aOther.internal->unk18)
+    {
+        return;
+    }
 
-    func(this, aOther);
+    // The game inlines this as dispatching an empty job that waits for aOther and signals this handle.
+    static JobFamily s_family;
+
+    JobInstance job(+[](void*, const JobGroup&) {}, nullptr, &s_family);
+    job.unk18 = 1ull << 32;
+
+    using func_t = uint32_t (*)(void*, const JobInstance&, uint8_t, JobInternalHandle*, JobInternalHandle*);
+    static UniversalRelocFunc<func_t> func(Detail::AddressHashes::JobDispatcher_DispatchJob);
+    static UniversalRelocPtr<void*> dispatcher(Detail::AddressHashes::JobDispatcher);
+
+    func(dispatcher, job, 3, aOther.internal, internal);
 }
 
 RED4EXT_INLINE void RED4ext::JobHandle::AcquireInternalHandle(uintptr_t aUnk)
 {
-    using func_t = JobInternalHandle* (*)(void*, uintptr_t);
-    static UniversalRelocFunc<func_t> func(Detail::AddressHashes::JobInternalHandle_Acquire);
+    using func_t = JobHandle* (*)(JobHandle*, uintptr_t);
+    static UniversalRelocFunc<func_t> func(Detail::AddressHashes::JobHandle_ctor);
 
-    internal = func(nullptr, aUnk);
+    func(this, aUnk);
 }
 
 RED4EXT_INLINE void RED4ext::JobHandle::CopyInternalHandle(const JobHandle& aOther)
@@ -118,19 +130,27 @@ RED4EXT_INLINE void RED4ext::JobHandle::ReleaseInternalHandle()
 {
     if (internal)
     {
-        using func_t = void (*)(JobHandle*);
-        static UniversalRelocFunc<func_t> func(Detail::AddressHashes::JobHandle_dtor);
+        if (InterlockedExchangeAdd(&internal->unk1C, static_cast<uint32_t>(-1)) == 1)
+        {
+            static UniversalRelocPtr<Memory::PoolStorage> storage(Detail::AddressHashes::JobInternalHandle_PoolStorage);
 
-        func(this);
+            Memory::AllocationResult allocation{internal, 0};
+            Memory::VaultFree(storage.GetAddr()->GetAllocatorStorage<Memory::Vault>(), allocation);
+        }
+
+        internal = nullptr;
     }
 }
 
 RED4EXT_INLINE RED4ext::JobQueue::JobQueue(const JobGroup& aGroup)
 {
-    using func_t = JobQueue* (*)(JobQueue*, const JobGroup&);
-    static UniversalRelocFunc<func_t> func(Detail::AddressHashes::JobQueue_ctor_FromGroup);
+    using func_t = JobQueue* (*)(JobQueue*, uint8_t, uint8_t, uint64_t);
+    static UniversalRelocFunc<func_t> func(Detail::AddressHashes::JobQueue_ctor_FromParams);
 
-    func(this, aGroup);
+    // Same as the game's inlined group constructor: inherit the group's params and the parent queue's settings.
+    auto parent = aGroup.unk20->internal;
+    func(this, aGroup.params.unk00, parent->params.unk00, parent->unk10);
+    unk20 = reinterpret_cast<uintptr_t>(aGroup.unk20);
 }
 
 RED4EXT_INLINE RED4ext::JobQueue::JobQueue(JobParamSet aParams, uintptr_t aUnk)
@@ -184,8 +204,15 @@ RED4EXT_INLINE void RED4ext::JobQueue::DispatchJob(const ParallelJobInstance& aJ
 
 RED4EXT_INLINE void RED4ext::JobQueue::SyncWait()
 {
-    using func_t = void (*)(JobQueue*);
-    static UniversalRelocFunc<func_t> func(Detail::AddressHashes::JobQueue_SyncWait);
+    if (!unk18.internal->unk18)
+    {
+        return;
+    }
 
-    func(this);
+    using func_t = JobHandle* (*)(JobHandle*, uintptr_t);
+    static UniversalRelocFunc<func_t> func(Detail::AddressHashes::JobHandle_ctor);
+
+    unk10 = std::move(unk18);
+    func(&unk18, unk08);
+    unk18.internal->params.unk00 = params.unk01;
 }

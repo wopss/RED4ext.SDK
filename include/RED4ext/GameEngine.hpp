@@ -117,14 +117,14 @@ struct CBaseEngine
     virtual void sub_A0() = 0;                                                                  // A0
     virtual void sub_A8() = 0;                                                                  // A8
     virtual void sub_B0() = 0;                                                                  // B0
-    virtual void sub_B8() = 0;                                                                  // B8
+    virtual void sub_B8() = 0;                                                                  // B8 - Previous B8 removed in 2.51
     virtual void sub_C0() = 0;                                                                  // C0
     virtual void sub_C8() = 0;                                                                  // C8
     virtual void sub_D0() = 0;                                                                  // D0
-    virtual void sub_D8() = 0;                                                                  // D8
-    virtual void TakeScreenshot(const rend::SingleScreenShotData& acData, bool a2 = false) = 0; // E0
-    virtual void sub_E8() = 0;                                                                  // E8
-    virtual void sub_F0(CGameOptions& aOptions) = 0;                                            // F0
+    virtual void TakeScreenshot(const rend::SingleScreenShotData& acData, bool a2 = false) = 0; // D8
+    virtual void sub_E0() = 0;                                                                  // E0
+    virtual void sub_E8(CGameOptions& aOptions) = 0;                                            // E8
+    virtual void sub_F0() = 0;                                                                  // F0
     virtual void sub_F8() = 0;                                                                  // F8
     virtual void sub_100() = 0;                                                                 // 100
     virtual void sub_108() = 0;                                                                 // 108

@@ -10,10 +10,25 @@ struct Vault
 {
     static Vault* Get();
 
-    int8_t unk0[0xD180];       // 00
-    PoolRegistry poolRegistry; // D180
+    uint32_t threadIds[64];                  // 0000 - Owner thread of each per-thread cache
+    uint8_t threadCaches[64][0x300];         // 0100 - Per-thread small block caches
+    uint8_t unkC100[0xC900 - 0xC100];        // C100
+    uintptr_t smallBlocksBegin;              // C900 - Address range served by the small block allocator
+    uintptr_t smallBlocksEnd;                // C908
+    uint8_t unkC910[0xCD80 - 0xC910];        // C910
+    uint8_t unkCD80[0x28];                   // CD80 - Start of the medium block allocator
+    uintptr_t mediumBlocksBegin;             // CDA8 - Address range served by the medium block allocator
+    uintptr_t mediumBlocksEnd;               // CDB0
+    uint8_t unkCDB8[0xCE40 - 0xCDB8];        // CDB8 - Medium block allocator lock is at CE00
+    uint8_t largeAllocator[0xD180 - 0xCE40]; // CE40 - Large block allocator
+    PoolRegistry poolRegistry;               // D180
 };
 RED4EXT_ASSERT_SIZE(Vault, 0x1C188);
+RED4EXT_ASSERT_OFFSET(Vault, threadCaches, 0x100);
+RED4EXT_ASSERT_OFFSET(Vault, smallBlocksBegin, 0xC900);
+RED4EXT_ASSERT_OFFSET(Vault, mediumBlocksBegin, 0xCDA8);
+RED4EXT_ASSERT_OFFSET(Vault, largeAllocator, 0xCE40);
+RED4EXT_ASSERT_OFFSET(Vault, poolRegistry, 0xD180);
 } // namespace RED4ext::Memory
 
 #ifdef RED4EXT_HEADER_ONLY

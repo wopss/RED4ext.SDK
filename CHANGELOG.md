@@ -36,6 +36,13 @@ and this project adheres to
   `CBaseEngine`/`CGameEngine`, `CRTTISystem` vtable, `GpuApi::SDeviceData` and `ResourceRequest`.
 - Update RTTI-generated structs and enums for game version 2.5.
 - Update RTTI-generated structs and enums for game version 2.51.
+- Support game version 2.51: update address hashes, and reimplement functions the game now inlines (`TweakDB::Get`,
+  native function constructors, `CRTTIScriptReferenceType`, `CStackFrame` destructor, `ISerializable` destructor,
+  `JobHandle`/`JobQueue` helpers, `Vault` free, weak reference release, resource token cancel, `LoadAsync` by path,
+  D3D12MA `CreateResource`, `CommandListContext::FlushPendingBarriers`).
+- Update `CBaseEngine` vtable for game version 2.51, which removed the slot at 0xB8 (`TakeScreenshot` is now at 0xD8).
+- `CRTTIScriptReferenceType::New` takes the inner type as `rtti::IType*`.
+- Rename `SSwapChainData` members to `backBuffers` (0x68) and `backBufferRtvs` (0x80) to match what they hold.
 - Change `ArchiveScope::Mod` enum value according to game version 2.5.
 - Increase `DefaultFixedCallbackBufferSize` to 64, the game's `FixedSizeFunction` default capacity since 2.5.
 - `DeferredDataBuffer::LoadCopyAsync` passes the new loading flag added in 2.5.
@@ -54,6 +61,8 @@ and this project adheres to
 - Remove `ScriptInstance` alias, use `void*` instead (#193).
 - Remove implicit boolean conversion for `Span`, use `Span::IsEmpty()` instead.
 - Remove `ResourceRequest` constructor in favor of aggregate initialization (#238).
+- Remove address hashes of functions that no longer exist in game version 2.51 (`ObjectPackageReader_ctor`,
+  `ResourceReference_Fetch`, `ResourceToken_dtor` and the hashes replaced by reimplementations).
 - Remove redundant assignment operator for `CName`, which had prevented `CName` from being a trivially copyable (#239).
 
 ### Fixed
@@ -65,6 +74,9 @@ and this project adheres to
 - Fix `CurveData` buffer initialization (#217, #218).
 - Fix `CClass::ToString` address hash (#216).
 - Fix `TTypedClass::Assign` to act as copy assignment instead of copy construction (#218).
+- Fix `ResourceDepot` layout (`rootPath` at 0x68, size 0xC8).
+- Fix `TLS::jobParam` offset (0x1A9) and propagate the group's job param like the game does.
+- Fix sizes of `CRenderProxy_Mesh` (0x1E0), `CRenderMesh` (0x160) and `CRenderMorphTargetMesh` (0x170).
 - Fix `RawBuffer` move construction and move assignment (#218).
 - Fix address hashes for 2.5: `UpdateRegistrar::RegisterUpdate`, `DeferredDataBuffer::LoadCopyAsync`,
   `ISerializable::sub_C0` and `ResourceToken` I/O context destruction.

@@ -32,9 +32,22 @@ struct ResourceToken
     {
         if (!IsFinished())
         {
-            using CancelUnk38_t = void (*)(void*);
-            static UniversalRelocFunc<CancelUnk38_t> CancelUnk38(Detail::AddressHashes::ResourceToken_CancelUnk38);
-            CancelUnk38(unk38);
+            // Same as the game's inlined IOContext::RequestCancel.
+            static UniversalRelocPtr<uint32_t> flags(Detail::AddressHashes::ResourceToken_CancelFlags);
+
+            auto context = static_cast<uint8_t*>(unk38);
+            if (context && (*flags.GetAddr() & 8) == 0 && *reinterpret_cast<int64_t*>(context + 0x88) != -1 &&
+                !context[0x96])
+            {
+                context[0x96] = 1;
+
+                auto request = *reinterpret_cast<void**>(context + 0x38);
+                if (request)
+                {
+                    using Cancel_t = void (*)(void*);
+                    (*reinterpret_cast<Cancel_t**>(request))[2](request);
+                }
+            }
         }
 
         using DestructUnk38_t = void (*)(void**);
@@ -202,13 +215,10 @@ struct ResourceLoader
     template<typename T = CResource>
     SharedPtr<ResourceToken<T>> LoadAsync(ResourcePath aPath)
     {
-        using LoadAsync_t = uintptr_t (*)(ResourceLoader*, SharedPtr<ResourceToken<T>>&, ResourcePath);
-        static UniversalRelocFunc<LoadAsync_t> func(Detail::AddressHashes::ResourceLoader_IssueLoadingRequestByPath);
+        ResourceRequest request;
+        request.path = aPath;
 
-        SharedPtr<ResourceToken<T>> token;
-        func(this, token, aPath);
-
-        return token;
+        return LoadAsync<T>(request);
     }
 
     template<typename T = CResource>

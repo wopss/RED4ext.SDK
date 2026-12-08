@@ -75,7 +75,7 @@ struct CString
     } text; // 00
 #pragma pack(pop)
 
-    uint32_t length;               // 14
+    uint32_t length;               // 14 - Bits 30-31: storage (0 = inline, 1 = owned heap, 2 = non-owned)
     Memory::IAllocator* allocator; // 18
 };
 RED4EXT_ASSERT_SIZE(CString, 0x20);

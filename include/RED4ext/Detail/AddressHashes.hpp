@@ -9,6 +9,8 @@ namespace RED4ext::Detail::AddressHashes
 {
 #pragma region CBaseFunction
 constexpr std::uint32_t CBaseFunction_Handlers = 0x5A7D28A9;
+constexpr std::uint32_t CBaseFunction_ctor = 3595897725UL;
+constexpr std::uint32_t CBaseFunction_RegisteredHandlerCount = 4107604748UL;
 constexpr std::uint32_t CBaseFunction_ExecuteScripted = 0xE1F920D6;
 constexpr std::uint32_t CBaseFunction_ExecuteNative = 0xE1321AEB;
 constexpr std::uint32_t CBaseFunction_InternalExecute = 0x1817231D;
@@ -31,8 +33,8 @@ constexpr std::uint32_t CBitfield_FromString = 0xA09B15A8;
 #pragma region CClass
 constexpr std::uint32_t CClass_Unserialize = 0xE4AA0CAD;
 constexpr std::uint32_t CClass_ToString = 409015031UL;
-constexpr std::uint32_t CClass_sub_80 = 0x11D11B0C;
-constexpr std::uint32_t CClass_sub_88 = 0x4BDF1BB2;
+constexpr std::uint32_t CClass_sub_80 = 1331238987UL;
+constexpr std::uint32_t CClass_sub_88 = 2212305137UL;
 constexpr std::uint32_t CClass_sub_90 = 0xA26D374E;
 constexpr std::uint32_t CClass_sub_98 = 0x48C020CA;
 constexpr std::uint32_t CClass_sub_A0 = 0x15F21D6F;
@@ -53,7 +55,7 @@ constexpr std::uint32_t CClassFunction_ctor = 0x602D29F3;
 #pragma endregion
 
 #pragma region CClassStaticFunction
-constexpr std::uint32_t CClassStaticFunction_ctor = 2920426135UL;
+constexpr std::uint32_t CClassStaticFunction_vtbl = 3646229589UL;
 #pragma endregion
 
 #pragma region CEnum
@@ -67,7 +69,7 @@ constexpr std::uint32_t CGameEngine = 0x97F209D6;
 #pragma endregion
 
 #pragma region CGlobalFunction
-constexpr std::uint32_t CGlobalFunction_ctor = 0xFA6B24D0;
+constexpr std::uint32_t CGlobalFunction_vtbl = 3637513294UL;
 #pragma endregion
 
 #pragma region CNamePool
@@ -82,7 +84,6 @@ constexpr std::uint32_t GetFreeCommandList = 1926836641UL;
 constexpr std::uint32_t CommandListContext_dtor = 4228123904UL;
 constexpr std::uint32_t CommandListContext_AddPendingBarrier = 2814122829UL;
 constexpr std::uint32_t CommandListContext_Close = 1163138096UL;
-constexpr std::uint32_t CommandListContext_FlushPendingBarriers = 2786924000UL;
 #pragma endregion
 
 #pragma region CRTTIRegistrator
@@ -90,8 +91,8 @@ constexpr std::uint32_t CRTTIRegistrator_RTTIAsyncId = 0xDDBD19E8;
 #pragma endregion
 
 #pragma region CRTTIScriptReferenceType
-constexpr std::uint32_t CRTTIScriptReferenceType_ctor = 0xCB8A115C;
-constexpr std::uint32_t CRTTIScriptReferenceType_Set = 0x22EE172F;
+constexpr std::uint32_t CRTTIScriptReferenceType_vtbl = 3894676671UL;
+constexpr std::uint32_t CRTTIScriptReferenceType_ComputeName = 1604391986UL;
 #pragma endregion
 
 #pragma region CRTTISystem
@@ -100,12 +101,12 @@ constexpr std::uint32_t CRTTISystem_Get = 0x4A610F64;
 
 #pragma region CStack
 constexpr std::uint32_t CStack_vtbl = 0x349A0EE1;
-constexpr std::uint32_t CStackFrame_dtor = 0x952E09D3;
+constexpr std::uint32_t CStackFrame_ClearCallMap = 919085967UL;
 #pragma endregion
 
 #pragma region CString
 constexpr std::uint32_t CString_ctor_str = 0xC81F0AAB;
-constexpr std::uint32_t CString_ctor_span = 0x7B210877;
+constexpr std::uint32_t CString_Assign = 3540716276UL;
 constexpr std::uint32_t CString_copy = 0xE8B40B51;
 constexpr std::uint32_t CString_dtor = 0x5405072C;
 #pragma endregion
@@ -119,12 +120,11 @@ constexpr std::uint32_t DynArray_Realloc = 0x7AA013D2;
 #pragma endregion
 
 #pragma region D3D12MA
-constexpr std::uint32_t Allocator_CreateResource = 2508272872UL;
+constexpr std::uint32_t AllocatorPimpl_CreateResource = 3629263545UL;
 #pragma endregion
 
 #pragma region Handle
 constexpr std::uint32_t Handle_ctor = 0xBA0C115D;
-constexpr std::uint32_t Handle_DecWeakRef = 0x333B1404;
 #pragma endregion
 
 #pragma region IRenderProxy
@@ -154,7 +154,8 @@ constexpr std::uint32_t ISerializable_sub_78 = 0xA1D93993;
 constexpr std::uint32_t ISerializable_sub_A0 = 0xED221B32;
 constexpr std::uint32_t ISerializable_sub_C0 = 0xDBE91251;
 constexpr std::uint32_t ISerializable_Counter = 2630817091;
-constexpr std::uint32_t ISerializable_Unregister = 1884624092;
+constexpr std::uint32_t ISerializable_Registry = 2558660817UL;
+constexpr std::uint32_t ISerializable_Registry_Erase = 2541177799UL;
 #pragma endregion
 
 #pragma region JobDispatcher
@@ -164,20 +165,14 @@ constexpr std::uint32_t JobDispatcher_DispatchParallelJob = 4117243690UL;
 #pragma endregion
 
 #pragma region JobHandle
-constexpr std::uint32_t JobHandle_dtor = 0x9E480A2E;
-constexpr std::uint32_t JobHandle_Join = 0x9C9C097C;
-#pragma endregion
-
-#pragma region JobInternalHandle
-constexpr std::uint32_t JobInternalHandle_Acquire = 0x6EFF1BD2;
+constexpr std::uint32_t JobHandle_ctor = 2098989227UL;
+constexpr std::uint32_t JobInternalHandle_PoolStorage = 999431901UL;
 #pragma endregion
 
 #pragma region JobQueue
-constexpr std::uint32_t JobQueue_ctor_FromGroup = 0xE750D4B;
 constexpr std::uint32_t JobQueue_ctor_FromParams = 0x82BD14F8;
 constexpr std::uint32_t JobQueue_dtor = 0x5AF4077C;
 constexpr std::uint32_t JobQueue_Capture = 0x41D12C4;
-constexpr std::uint32_t JobQueue_SyncWait = 3651996672UL;
 #pragma endregion
 
 #pragma region Memory
@@ -186,9 +181,11 @@ constexpr std::uint32_t Memory_Vault_Alloc = 0x902A14E0;
 constexpr std::uint32_t Memory_Vault_AllocAligned = 0x516917DD;
 constexpr std::uint32_t Memory_Vault_Realloc = 0x770A17AC;
 constexpr std::uint32_t Memory_Vault_ReallocAligned = 0x56961AA9;
-constexpr std::uint32_t Memory_Vault_Free = 0x33421332;
+constexpr std::uint32_t Memory_Vault_FreeSmall = 2770670895UL;
+constexpr std::uint32_t Memory_Vault_FreeMedium = 694163250UL;
+constexpr std::uint32_t Memory_Vault_FreeLarge = 789713690UL;
 constexpr std::uint32_t Memory_Vault_Unk1 = 0x19EC1367;
-constexpr std::uint32_t Memory_PoolStorage_OOM = 0xD54F163A;
+constexpr std::uint32_t Memory_PoolStorage_ReportOOM = 1055528953UL;
 constexpr std::uint32_t Memory_PoolScript_vtbl = 0x600407D7;
 #pragma endregion
 
@@ -203,7 +200,6 @@ constexpr std::uint32_t ObjectPackageExtractor_ExtractAsync = 3819248393;
 #pragma endregion
 
 #pragma region ObjectPackageReader
-constexpr std::uint32_t ObjectPackageReader_ctor = 3628731410;
 constexpr std::uint32_t ObjectPackageReader_OnReadHeader = 1632836642;
 constexpr std::uint32_t ObjectPackageReader_ReadHeader = 1285757088;
 #pragma endregion
@@ -220,7 +216,6 @@ constexpr std::uint32_t ResourceDepot = 0x659A0FC7;
 constexpr std::uint32_t ResourceLoader = 0x783C1034;
 constexpr std::uint32_t ResourceLoader_FindTokenFast = 0xC86F39B7;
 constexpr std::uint32_t ResourceLoader_IssueLoadingRequest = 2365013187;
-constexpr std::uint32_t ResourceLoader_IssueLoadingRequestByPath = 1250309504;
 #pragma endregion
 
 #pragma region ResourceBank
@@ -229,15 +224,13 @@ constexpr std::uint32_t ResourceBank_GetResource = 3341491448;
 
 #pragma region ResourceReference
 constexpr std::uint32_t ResourceReference_Load = 0xEB0DA9;
-constexpr std::uint32_t ResourceReference_Fetch = 0xB69D158E;
 constexpr std::uint32_t ResourceReference_Reset = 0x2308246B;
 #pragma endregion
 
 #pragma region ResourceToken
-constexpr std::uint32_t ResourceToken_dtor = 0x9A5F0A0D;
 constexpr std::uint32_t ResourceToken_Fetch = 0x8C0918CA;
 constexpr std::uint32_t ResourceToken_OnLoaded = 0xEB4B25AB;
-constexpr std::uint32_t ResourceToken_CancelUnk38 = 0xF6E20CE6;
+constexpr std::uint32_t ResourceToken_CancelFlags = 1356861293UL;
 constexpr std::uint32_t ResourceToken_DestructUnk38 = 0xE4551DBE;
 #pragma endregion
 
@@ -246,7 +239,8 @@ constexpr std::uint32_t TTypedClass_IsEqual = 0x58630EE8;
 #pragma endregion
 
 #pragma region TweakDB
-constexpr std::uint32_t TweakDB_Get = 0x36800DE4;
+constexpr std::uint32_t TweakDB_Instance = 3180664207UL;
+constexpr std::uint32_t TweakDB_Init = 2614037038UL;
 constexpr std::uint32_t TweakDB_CreateRecord = 0x3201127A;
 #pragma endregion
 

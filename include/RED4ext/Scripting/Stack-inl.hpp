@@ -80,7 +80,8 @@ RED4EXT_INLINE RED4ext::CStackFrame::CStackFrame(IScriptable* aContext, char* aC
 
 RED4EXT_INLINE RED4ext::CStackFrame::~CStackFrame()
 {
-    using func_t = void (*)(CStackFrame*);
-    static UniversalRelocFunc<func_t> dtor(Detail::AddressHashes::CStackFrame_dtor);
-    dtor(this);
+    // The game inlines this as a clear of the call map, which also releases its storage.
+    using func_t = void (*)(void*);
+    static UniversalRelocFunc<func_t> clear(Detail::AddressHashes::CStackFrame_ClearCallMap);
+    clear(unk68);
 }

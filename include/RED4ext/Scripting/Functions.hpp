@@ -93,6 +93,27 @@ struct CBaseFunction : IFunction
     int64_t unkE0;                  // E0
     CBaseFunction* unkE8;           // E8 - Redirect target used by the script call path when set
 
+protected:
+    // Native function constructors are inlined into the game's registration code, so mirror what they do.
+    static void Construct(CBaseFunction* aMemory, CName aFullName, CName aShortName, Flags aFlags)
+    {
+        using func_t = CBaseFunction* (*)(CBaseFunction*, CName, CName, Flags);
+        static UniversalRelocFunc<func_t> func(Detail::AddressHashes::CBaseFunction_ctor);
+        func(aMemory, aFullName, aShortName, aFlags);
+    }
+
+    static uint32_t RegisterHandler(void* aHandler)
+    {
+        static UniversalRelocPtr<uint32_t> count(Detail::AddressHashes::CBaseFunction_RegisteredHandlerCount);
+        static UniversalRelocPtr<void*> handlers(Detail::AddressHashes::OpcodeHandlers);
+
+        const auto index = *count.GetAddr() + 255;
+        ++*count.GetAddr();
+        handlers.GetAddr()[index] = aHandler;
+
+        return index;
+    }
+
 private:
     using Handler_t = void (*)(void*, RED4ext::CStackFrame&, void*, rtti::IType*);
 
@@ -117,9 +138,11 @@ struct CGlobalFunction : CBaseFunction
             auto fullName = CNamePool::Add(aFullName);
             auto shortName = CNamePool::Add(aShortName);
 
-            using func_t = CGlobalFunction* (*)(CGlobalFunction*, CName, CName, ScriptingFunction_t<T>);
-            static UniversalRelocFunc<func_t> func(Detail::AddressHashes::CGlobalFunction_ctor);
-            func(memory, fullName, shortName, aFunc);
+            static UniversalRelocVtbl vtbl(Detail::AddressHashes::CGlobalFunction_vtbl);
+
+            Construct(memory, fullName, shortName, {.isNative = true, .isStatic = true});
+            *reinterpret_cast<uintptr_t**>(memory) = vtbl;
+            memory->regIndex = RegisterHandler(reinterpret_cast<void*>(aFunc));
         }
 
         return memory;
@@ -171,10 +194,14 @@ struct CClassStaticFunction : CClassFunction
             auto fullName = CNamePool::Add(aFullName);
             auto shortName = CNamePool::Add(aShortName);
 
-            using func_t =
-                CClassStaticFunction* (*)(CClassStaticFunction*, CClass*, CName, CName, ScriptingFunction_t<T>, Flags);
-            static UniversalRelocFunc<func_t> func(Detail::AddressHashes::CClassStaticFunction_ctor);
-            func(memory, aParent, fullName, shortName, aFunc, aFlags);
+            static UniversalRelocVtbl vtbl(Detail::AddressHashes::CClassStaticFunction_vtbl);
+
+            aFlags.isNative = true;
+            aFlags.isStatic = true;
+            Construct(memory, fullName, shortName, aFlags);
+            memory->parent = aParent;
+            *reinterpret_cast<uintptr_t**>(memory) = vtbl;
+            memory->regIndex = RegisterHandler(reinterpret_cast<void*>(aFunc));
         }
 
         return memory;

@@ -31,9 +31,12 @@ RED4EXT_INLINE void CommandListContext::Close()
 
 RED4EXT_INLINE void CommandListContext::FlushPendingBarriers()
 {
-    using func_t = void (*)(CommandListContext*);
-    static UniversalRelocFunc<func_t> func(Detail::AddressHashes::CommandListContext_FlushPendingBarriers);
-    func(this);
+    // Same as the game's inlined flush.
+    if (pendingBarriers.Size())
+    {
+        commandList->ResourceBarrier(pendingBarriers.Size(), pendingBarriers.Data());
+        pendingBarriers.Clear();
+    }
 }
 
 RED4EXT_INLINE UniquePtr<CommandListContext> AcquireFreeCommandList(CommandListType aType, const StringView& aDebugName,

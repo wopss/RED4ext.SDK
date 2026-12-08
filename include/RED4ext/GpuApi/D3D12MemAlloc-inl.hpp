@@ -17,9 +17,27 @@ RED4EXT_INLINE HRESULT D3D12MA::Allocator::CreateResource(const ALLOCATION_DESC*
                                                           Allocation** ppAllocation, REFIID riidResource,
                                                           void** ppvResource)
 {
-    using func_t = HRESULT (*)(Allocator*, const ALLOCATION_DESC*, const D3D12_RESOURCE_DESC*, D3D12_RESOURCE_STATES,
-                               const D3D12_CLEAR_VALUE*, Allocation**, REFIID, void**);
-    static const RED4ext::UniversalRelocFunc<func_t> func(RED4ext::Detail::AddressHashes::Allocator_CreateResource);
-    return func(this, pAllocDesc, pResourceDesc, InitialResourceState, pOptimizedClearValue, ppAllocation, riidResource,
-                ppvResource);
+    if (!pAllocDesc || !pResourceDesc || !ppAllocation)
+    {
+        return E_INVALIDARG;
+    }
+
+    // Same as the game's inlined D3D12MA::Allocator::CreateResource.
+    struct CreateResourceParams
+    {
+        uint32_t variant;
+        const D3D12_RESOURCE_DESC* resourceDesc;
+        D3D12_RESOURCE_STATES initialResourceState;
+        const D3D12_CLEAR_VALUE* optimizedClearValue;
+    };
+
+    using func_t = HRESULT (*)(void*, const ALLOCATION_DESC*, const CreateResourceParams&, Allocation**, REFIID,
+                               void**);
+    static const RED4ext::UniversalRelocFunc<func_t> func(
+        RED4ext::Detail::AddressHashes::AllocatorPimpl_CreateResource);
+
+    auto pimpl = *reinterpret_cast<void**>(reinterpret_cast<uintptr_t>(this) + 0x10);
+    const CreateResourceParams params{1, pResourceDesc, InitialResourceState, pOptimizedClearValue};
+
+    return func(pimpl, pAllocDesc, params, ppAllocation, riidResource, ppvResource);
 }
