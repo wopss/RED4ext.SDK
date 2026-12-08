@@ -399,19 +399,47 @@ struct CRTTIScriptReferenceType : rtti::IType
     // No need for a destructor as it doesn't do anything
     static CRTTIScriptReferenceType* New(void* aMemory, void* aUnknownArg = nullptr)
     {
-        using func_t = void (*)(void*, void*);
-        static UniversalRelocFunc<func_t> func(Detail::AddressHashes::CRTTIScriptReferenceType_ctor);
-        func(aMemory, aUnknownArg);
+        // Since patch 2.51 the constructor is inlined by the game.
+        static UniversalRelocVtbl vtbl(Detail::AddressHashes::CRTTIScriptReferenceType_vtbl);
 
-        return (CRTTIScriptReferenceType*)aMemory;
+        auto type = (CRTTIScriptReferenceType*)aMemory;
+        *reinterpret_cast<uintptr_t**>(aMemory) = vtbl;
+        type->unk8 = nullptr;
+        type->innerType = (rtti::IType*)aUnknownArg;
+        type->unk18 = 0;
+        type->name = CName();
+
+        if (type->innerType)
+        {
+            type->name = MakeName(type->innerType->GetName());
+        }
+
+        return type;
     }
 
     template<class T>
     void Set(rtti::IType* aBaseType, const T* aValue)
     {
-        using func_t = void (*)(CRTTIScriptReferenceType*, rtti::IType*, const T*);
-        static UniversalRelocFunc<func_t> func(Detail::AddressHashes::CRTTIScriptReferenceType_Set);
-        func(this, aBaseType, aValue);
+        // Since patch 2.51 this is inlined by the game.
+        unk18 = reinterpret_cast<int64_t>(aValue);
+        innerType = aBaseType;
+
+        if (aBaseType)
+        {
+            auto computedName = aBaseType->GetComputedName();
+            name = !computedName.IsNone() ? computedName : MakeName(aBaseType->GetName());
+        }
+    }
+
+    static CName MakeName(CName aInnerName)
+    {
+        using func_t = CName* (*)(CName*, CName);
+        static UniversalRelocFunc<func_t> func(Detail::AddressHashes::CRTTIScriptReferenceType_MakeName);
+
+        CName result;
+        func(&result, aInnerName);
+
+        return result;
     }
 
     rtti::IType* innerType; // 10

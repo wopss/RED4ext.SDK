@@ -149,12 +149,34 @@ struct Allocator : IAllocator
 
     virtual void Free(AllocationResult& aAllocation) const override
     {
-        using func_t = void (*)(Vault*, AllocationResult&);
-        static UniversalRelocFunc<func_t> func(Detail::AddressHashes::Memory_Vault_Free);
+        // Since patch 2.51 the function that picked the internal allocator owning the memory is inlined.
+        using func_t = void (*)(void*, AllocationResult&);
+        static UniversalRelocFunc<func_t> freeUnk0(Detail::AddressHashes::Memory_Vault_Free_Unk0);
+        static UniversalRelocFunc<func_t> freeUnkCD80(Detail::AddressHashes::Memory_Vault_Free_UnkCD80);
+        static UniversalRelocFunc<func_t> freeUnkCE40(Detail::AddressHashes::Memory_Vault_Free_UnkCE40);
 
         auto pool = T::Get();
-        auto storage = pool->storage->template GetAllocatorStorage<Vault>();
-        func(storage, aAllocation);
+        auto storage = reinterpret_cast<uintptr_t>(pool->storage->template GetAllocatorStorage<Vault>());
+        auto memory = reinterpret_cast<uintptr_t>(aAllocation.memory);
+
+        auto owns = [storage, memory](uintptr_t aRangeOffset)
+        {
+            auto range = reinterpret_cast<uintptr_t*>(storage + aRangeOffset);
+            return memory - range[0] < range[1] - range[0];
+        };
+
+        if (owns(0xC900))
+        {
+            freeUnk0(reinterpret_cast<void*>(storage), aAllocation);
+        }
+        else if (owns(0xCDA8))
+        {
+            freeUnkCD80(reinterpret_cast<void*>(storage + 0xCD80), aAllocation);
+        }
+        else
+        {
+            freeUnkCE40(reinterpret_cast<void*>(storage + 0xCE40), aAllocation);
+        }
     }
 
     virtual void sub_28(void* a2) const override
@@ -183,11 +205,16 @@ protected:
 private:
     inline void OOM(uint64_t aSize, uint32_t aAlignment) const
     {
-        using oom_t = AllocationResult (*)(PoolStorage*, uint64_t, uint32_t);
-        static UniversalRelocFunc<oom_t> oom(Detail::AddressHashes::Memory_PoolStorage_OOM);
+        // Since patch 2.51 the function that picked the handler of the pool is inlined. The game falls back to a
+        // default handler when the pool has none, its address is not known, so nothing is reported in that case.
+        using oom_t = void (*)(void*, uint32_t, uint32_t, uint64_t, uint32_t);
+        static UniversalRelocFunc<oom_t> oom(Detail::AddressHashes::Memory_OOMHandler_Handle);
 
-        auto pool = T::Get();
-        oom(pool->storage, aSize, aAlignment);
+        auto storage = T::Get()->storage;
+        if (storage->oomHandler)
+        {
+            oom(storage->oomHandler, storage->allocatorhandle, storage->allocatorId, aSize, aAlignment);
+        }
     }
 };
 

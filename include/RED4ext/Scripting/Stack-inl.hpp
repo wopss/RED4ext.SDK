@@ -80,7 +80,8 @@ RED4EXT_INLINE RED4ext::CStackFrame::CStackFrame(IScriptable* aContext, char* aC
 
 RED4EXT_INLINE RED4ext::CStackFrame::~CStackFrame()
 {
-    using func_t = void (*)(CStackFrame*);
-    static UniversalRelocFunc<func_t> dtor(Detail::AddressHashes::CStackFrame_dtor);
-    dtor(this);
+    // Since patch 2.51 the destructor is inlined, it only destroys the call map.
+    using func_t = void (*)(void*);
+    static UniversalRelocFunc<func_t> dtor(Detail::AddressHashes::CStackFrame_CallMap_dtor);
+    dtor(unk68);
 }

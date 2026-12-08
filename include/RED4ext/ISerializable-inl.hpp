@@ -17,9 +17,22 @@ RED4EXT_INLINE RED4ext::ISerializable::ISerializable()
 
 RED4EXT_INLINE RED4ext::ISerializable::~ISerializable()
 {
-    using func_t = void (*)(ISerializable*, uint64_t);
-    static UniversalRelocFunc<func_t> func(Detail::AddressHashes::ISerializable_Unregister);
-    func(this, unk28);
+    // Since patch 2.51 the function that removed the object from the registry is inlined in the destructor.
+    static UniversalRelocPtr<uint8_t*> registryPtr(Detail::AddressHashes::ISerializable_Registry);
+    static UniversalRelocFunc<void (*)(void*)> lock(Detail::AddressHashes::ISerializable_Registry_Lock);
+    static UniversalRelocFunc<void* (*)(void*, void*, uint64_t*)> remove(
+        Detail::AddressHashes::ISerializable_Registry_Remove);
+
+    auto registry = *registryPtr.GetAddr();
+    if (registry[0x38])
+    {
+        uint8_t result[0x30];
+        auto key = unk28;
+
+        lock(registry);
+        remove(registry + 0x8, result, &key);
+        InterlockedExchange8(reinterpret_cast<char*>(registry), 0);
+    }
 }
 
 RED4EXT_INLINE RED4ext::CClass* RED4ext::ISerializable::GetType()

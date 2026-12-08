@@ -441,9 +441,15 @@ RED4EXT_INLINE const RED4ext::TweakDB::FlatValue* RED4ext::TweakDB::GetDefaultFl
 
 RED4EXT_INLINE RED4ext::TweakDB* RED4ext::TweakDB::Get()
 {
-    using Get_t = TweakDB* (*)();
-    static UniversalRelocFunc<Get_t> func(Detail::AddressHashes::TweakDB_Get);
-    return func();
+    // Since patch 2.51 the getter is inlined: it returns the instance, creating it on first use.
+    static UniversalRelocPtr<TweakDB*> instance(Detail::AddressHashes::TweakDB_Instance);
+    if (!*instance.GetAddr())
+    {
+        static UniversalRelocFunc<void (*)()> createInstance(Detail::AddressHashes::TweakDB_CreateInstance);
+        createInstance();
+    }
+
+    return *instance.GetAddr();
 }
 
 RED4EXT_INLINE int32_t RED4ext::TweakDB::FlatValue::ToTDBOffset() const

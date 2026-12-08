@@ -180,14 +180,14 @@ protected:
         }
     }
 
-    // This is here and not in RefCnt because the function we use expects a pointer to a SharedPtr.
+    // Since patch 2.51 the game inlines this everywhere, only the function that deallocates RefCnt is left.
     void DecWeakRef()
     {
-        if (refCount)
+        if (refCount && InterlockedExchangeAdd(&refCount->weakRefs, static_cast<uint32_t>(-1)) == 1)
         {
-            // This function also deallocates RefCnt when weakRefs reaches 0.
-            static UniversalRelocFunc<void (*)(SharedPtrBase*)> decWeakRefFn(Detail::AddressHashes::Handle_DecWeakRef);
-            decWeakRefFn(this);
+            static UniversalRelocFunc<void (*)(RefCnt*)> freeFn(Detail::AddressHashes::RefCnt_Free);
+            freeFn(refCount);
+            refCount = nullptr;
         }
     }
 };

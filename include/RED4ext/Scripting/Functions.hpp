@@ -1,5 +1,7 @@
 #pragma once
 
+#include <cstring>
+
 #include <RED4ext/CName.hpp>
 #include <RED4ext/CNamePool.hpp>
 #include <RED4ext/Containers/DynArray.hpp>
@@ -98,6 +100,30 @@ private:
 
     bool Execute_(CStack* aStack);
     static Handler_t GetHandler(uint32_t aIndex);
+
+protected:
+    // isNative | isStatic
+    static constexpr uint32_t StaticFlags = 3;
+
+    static void ConstructBase(CBaseFunction* aMemory, CName aFullName, CName aShortName, uint32_t aFlags)
+    {
+        using func_t = CBaseFunction* (*)(CBaseFunction*, CName, CName, uint32_t);
+        static UniversalRelocFunc<func_t> func(Detail::AddressHashes::CBaseFunction_ctor);
+        func(aMemory, aFullName, aShortName, aFlags);
+    }
+
+    // Stores the handler of a global or a static function, returns its registration index.
+    static uint32_t RegisterStaticHandler(void* aHandler)
+    {
+        static UniversalRelocPtr<uint32_t> count(Detail::AddressHashes::CBaseFunction_HandlersCount);
+        static UniversalRelocPtr<void*> handlers(Detail::AddressHashes::CBaseFunction_StaticHandlers);
+
+        const auto index = (*count.GetAddr())++ + 0xFF;
+        handlers.GetAddr()[index] = aHandler;
+        return index;
+    }
+
+private:
     bool ExecuteNative(CStack* aStack, CStackFrame& aFrame);
 };
 RED4EXT_ASSERT_SIZE(CBaseFunction, 0xF0);
@@ -117,9 +143,12 @@ struct CGlobalFunction : CBaseFunction
             auto fullName = CNamePool::Add(aFullName);
             auto shortName = CNamePool::Add(aShortName);
 
-            using func_t = CGlobalFunction* (*)(CGlobalFunction*, CName, CName, ScriptingFunction_t<T>);
-            static UniversalRelocFunc<func_t> func(Detail::AddressHashes::CGlobalFunction_ctor);
-            func(memory, fullName, shortName, aFunc);
+            // Since patch 2.51 the constructor is inlined, only the one of the base class is left.
+            static UniversalRelocVtbl vtbl(Detail::AddressHashes::CGlobalFunction_vtbl);
+
+            ConstructBase(memory, fullName, shortName, StaticFlags);
+            *reinterpret_cast<uintptr_t**>(memory) = vtbl;
+            memory->regIndex = RegisterStaticHandler(reinterpret_cast<void*>(aFunc));
         }
 
         return memory;
@@ -171,10 +200,17 @@ struct CClassStaticFunction : CClassFunction
             auto fullName = CNamePool::Add(aFullName);
             auto shortName = CNamePool::Add(aShortName);
 
-            using func_t =
-                CClassStaticFunction* (*)(CClassStaticFunction*, CClass*, CName, CName, ScriptingFunction_t<T>, Flags);
-            static UniversalRelocFunc<func_t> func(Detail::AddressHashes::CClassStaticFunction_ctor);
-            func(memory, aParent, fullName, shortName, aFunc, aFlags);
+            // Since patch 2.51 the constructor is inlined, only the one of the base class is left. Static functions
+            // use the same virtual table as the member functions.
+            static UniversalRelocVtbl vtbl(Detail::AddressHashes::CClassFunction_vtbl);
+
+            uint32_t flags;
+            std::memcpy(&flags, &aFlags, sizeof(flags));
+
+            ConstructBase(memory, fullName, shortName, flags | StaticFlags);
+            *reinterpret_cast<uintptr_t**>(memory) = vtbl;
+            memory->parent = aParent;
+            memory->regIndex = RegisterStaticHandler(reinterpret_cast<void*>(aFunc));
         }
 
         return memory;

@@ -17,9 +17,25 @@ RED4EXT_INLINE HRESULT D3D12MA::Allocator::CreateResource(const ALLOCATION_DESC*
                                                           Allocation** ppAllocation, REFIID riidResource,
                                                           void** ppvResource)
 {
-    using func_t = HRESULT (*)(Allocator*, const ALLOCATION_DESC*, const D3D12_RESOURCE_DESC*, D3D12_RESOURCE_STATES,
-                               const D3D12_CLEAR_VALUE*, Allocation**, REFIID, void**);
-    static const RED4ext::UniversalRelocFunc<func_t> func(RED4ext::Detail::AddressHashes::Allocator_CreateResource);
-    return func(this, pAllocDesc, pResourceDesc, InitialResourceState, pOptimizedClearValue, ppAllocation, riidResource,
-                ppvResource);
+    // Since patch 2.51 this is inlined by the game, only the implementation behind it is left.
+    struct CreateResourceParams
+    {
+        uint32_t variant;                              // 00 - 1 = resource desc with an initial state
+        const D3D12_RESOURCE_DESC* pResourceDesc;      // 08
+        D3D12_RESOURCE_STATES initialResourceState;    // 10
+        const D3D12_CLEAR_VALUE* pOptimizedClearValue; // 18
+    };
+
+    using func_t =
+        HRESULT (*)(AllocatorPimpl*, const ALLOCATION_DESC*, const CreateResourceParams*, Allocation**, REFIID, void**);
+    static const RED4ext::UniversalRelocFunc<func_t> func(
+        RED4ext::Detail::AddressHashes::AllocatorPimpl_CreateResource);
+
+    if (!pAllocDesc || !pResourceDesc || !ppAllocation)
+    {
+        return E_INVALIDARG;
+    }
+
+    CreateResourceParams params{1, pResourceDesc, InitialResourceState, pOptimizedClearValue};
+    return func(m_Pimpl, pAllocDesc, &params, ppAllocation, riidResource, ppvResource);
 }

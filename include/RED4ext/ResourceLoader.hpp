@@ -32,9 +32,24 @@ struct ResourceToken
     {
         if (!IsFinished())
         {
-            using CancelUnk38_t = void (*)(void*);
-            static UniversalRelocFunc<CancelUnk38_t> CancelUnk38(Detail::AddressHashes::ResourceToken_CancelUnk38);
-            CancelUnk38(unk38);
+            // Since patch 2.51 the cancel request is inlined by the game.
+            static UniversalRelocPtr<uint32_t> ioFlags(Detail::AddressHashes::ResourceToken_IOFlags);
+
+            auto request = reinterpret_cast<uintptr_t>(unk38);
+            auto& requestId = *reinterpret_cast<int64_t*>(request + 0x88);
+            auto& cancelRequested = *reinterpret_cast<bool*>(request + 0x96);
+
+            if (!(ioFlags & 8) && requestId != -1 && !cancelRequested)
+            {
+                cancelRequested = true;
+
+                // A callable object, the third virtual function invokes it.
+                if (auto callback = *reinterpret_cast<void***>(request + 0x38))
+                {
+                    using Invoke_t = void (*)(void*);
+                    reinterpret_cast<Invoke_t>((*reinterpret_cast<void***>(callback))[2])(callback);
+                }
+            }
         }
 
         using DestructUnk38_t = void (*)(void**);
@@ -202,13 +217,11 @@ struct ResourceLoader
     template<typename T = CResource>
     SharedPtr<ResourceToken<T>> LoadAsync(ResourcePath aPath)
     {
-        using LoadAsync_t = uintptr_t (*)(ResourceLoader*, SharedPtr<ResourceToken<T>>&, ResourcePath);
-        static UniversalRelocFunc<LoadAsync_t> func(Detail::AddressHashes::ResourceLoader_IssueLoadingRequestByPath);
+        // Since patch 2.51 the overload taking a path is inlined by the game, it issues a default request.
+        ResourceRequest request;
+        request.path = aPath;
 
-        SharedPtr<ResourceToken<T>> token;
-        func(this, token, aPath);
-
-        return token;
+        return LoadAsync<T>(request);
     }
 
     template<typename T = CResource>

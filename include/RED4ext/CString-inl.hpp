@@ -26,8 +26,10 @@ RED4EXT_INLINE RED4ext::CString::CString(const char* aText, Memory::IAllocator* 
 RED4EXT_INLINE RED4ext::CString::CString(const char* aText, uint32_t aLength, Memory::IAllocator* aAllocator)
     : CString(aAllocator)
 {
+    // Since patch 2.51 the constructor is inlined, it reset the allocator before assigning the text.
     static UniversalRelocFunc<CString* (*)(CString*, const char*, uint32_t)> func(
-        Detail::AddressHashes::CString_ctor_span);
+        Detail::AddressHashes::CString_assign_span);
+    allocator = nullptr;
     func(this, aText, aLength);
 }
 
@@ -41,8 +43,10 @@ RED4EXT_INLINE RED4ext::CString::CString(const std::string& aText, Memory::IAllo
 RED4EXT_INLINE RED4ext::CString::CString(const std::string_view& aText, Memory::IAllocator* aAllocator)
     : CString(aAllocator)
 {
+    // Since patch 2.51 the constructor is inlined, it reset the allocator before assigning the text.
     static UniversalRelocFunc<CString* (*)(CString*, const char*, uint32_t)> func(
-        Detail::AddressHashes::CString_ctor_span);
+        Detail::AddressHashes::CString_assign_span);
+    allocator = nullptr;
     func(this, aText.data(), static_cast<uint32_t>(aText.size()));
 }
 

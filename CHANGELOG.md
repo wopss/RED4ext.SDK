@@ -29,6 +29,8 @@ and this project adheres to
 - Add `DynaArray::push_back` method for compatibility with `std::back_inserter` (#239).
 - Add `BlobSpan`, `BlobView`, `BitSetDynamic` native types (#239).
 - Add `CProperty` flags: `notSerializable`, `notSerializableInCookedMode`, `onlySerializableInCookedMode` (#239).
+- Add support for game version 2.51 (`RED4EXT_V1_RUNTIME_VERSION_2_51`).
+- Add `CRTTIScriptReferenceType::MakeName`, which builds the `script_ref:` name of an inner type.
 
 ### Changed
 
@@ -47,6 +49,15 @@ and this project adheres to
 - Move render types (`IRenderProxy`, `IRenderResource`, etc.) into respective files in `RED4ext/Rendering/` (#194).
 - Rename `ResourceRequest::unk17` property to `updateCache` (#238).
 - Update decoded functions of `gameITransactionSystem` (#238).
+- Update RTTI-generated structs and enums for game version 2.51.
+- Reimplement the functions the game inlines since 2.51 on top of the functions that are left: `TweakDB::Get`,
+  `CString` construction from a span, `CStackFrame` destructor, `CGlobalFunction` and `CClassStaticFunction`
+  construction, weak reference release of `Handle`/`SharedPtr`, `ISerializable` unregistration, `Memory::Allocator`
+  free and out-of-memory report, `JobHandle` construction, release and `Join`, `JobQueue` construction from a
+  `JobGroup` and its internal wait, `CRTTIScriptReferenceType` construction and `Set`,
+  `ResourceLoader::LoadAsync` by path, `ResourceToken` cancellation, `CommandListContext::FlushPendingBarriers`
+  and `D3D12MA::Allocator::CreateResource`.
+- `CClass::sub_80` and `CClass::sub_88` call the functions the game's class vtables point to.
 
 ### Removed
 
@@ -54,6 +65,9 @@ and this project adheres to
 - Remove implicit boolean conversion for `Span`, use `Span::IsEmpty()` instead.
 - Remove `ResourceRequest` constructor in favor of aggregate initialization (#238).
 - Remove redundant assignment operator for `CName`, which had prevented `CName` from being a trivially copyable (#239).
+- Remove address hashes that no longer exist in 2.51 and were not used: `ResourceReference_Fetch`,
+  `ResourceToken_dtor`, `ObjectPackageReader_ctor`.
+- Remove `RenderScriptInterface`, the game no longer has it since 2.51.
 
 ### Fixed
 
