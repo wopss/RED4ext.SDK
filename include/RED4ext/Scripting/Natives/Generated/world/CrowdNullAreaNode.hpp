@@ -19,7 +19,8 @@ struct CrowdNullAreaNode : world::AreaShapeNode
 
     bool IsForBlockade; // 60
     bool permanentlyEnabledByDefault; // 61
-    uint8_t unk62[0x68 - 0x62]; // 62
+    bool disableAutodrive; // 62
+    uint8_t unk63[0x68 - 0x63]; // 63
 };
 RED4EXT_ASSERT_SIZE(CrowdNullAreaNode, 0x68);
 } // namespace world
