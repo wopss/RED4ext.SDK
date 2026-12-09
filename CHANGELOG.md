@@ -8,6 +8,8 @@ and this project adheres to
 
 ## [Unreleased]
 
+## [1.1.0] - 2026-12-09
+
 ### Added
 
 - Add support for game version 2.5, use `RED4EXT_V1_RUNTIME_VERSION_2_50` to
@@ -139,5 +141,6 @@ following breaking changes and update your code accordingly:
 - All classes and methods that were previously marked as deprecated have been
   removed.
 
-[unreleased]: https://github.com/wopss/RED4ext.SDK/compare/1.0.0...HEAD
+[unreleased]: https://github.com/wopss/RED4ext.SDK/compare/1.1.0...HEAD
+[1.1.0]: https://github.com/wopss/RED4ext.SDK/compare/1.0.0...1.1.0
 [1.0.0]: https://github.com/wopss/RED4ext.SDK/releases/tag/1.0.0
