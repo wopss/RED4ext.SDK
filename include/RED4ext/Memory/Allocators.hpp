@@ -6,6 +6,7 @@
 
 #include <RED4ext/Common.hpp>
 #include <RED4ext/Detail/AddressHashes.hpp>
+#include <RED4ext/Memory/AllocationResult.hpp>
 #include <RED4ext/Memory/Pools.hpp>
 #include <RED4ext/Relocation.hpp>
 
@@ -16,13 +17,6 @@ namespace RED4ext
 {
 namespace Memory
 {
-struct AllocationResult
-{
-    void* memory;
-    size_t size;
-};
-RED4EXT_ASSERT_SIZE(AllocationResult, 0x10);
-
 struct IAllocator
 {
     virtual AllocationResult Alloc(uint64_t aSize) const = 0;                                  // 00
@@ -149,12 +143,9 @@ struct Allocator : IAllocator
 
     virtual void Free(AllocationResult& aAllocation) const override
     {
-        using func_t = void (*)(Vault*, AllocationResult&);
-        static UniversalRelocFunc<func_t> func(Detail::AddressHashes::Memory_Vault_Free);
-
         auto pool = T::Get();
         auto storage = pool->storage->template GetAllocatorStorage<Vault>();
-        func(storage, aAllocation);
+        storage->Free(aAllocation);
     }
 
     virtual void sub_28(void* a2) const override
@@ -183,11 +174,14 @@ protected:
 private:
     inline void OOM(uint64_t aSize, uint32_t aAlignment) const
     {
-        using oom_t = AllocationResult (*)(PoolStorage*, uint64_t, uint32_t);
-        static UniversalRelocFunc<oom_t> oom(Detail::AddressHashes::Memory_PoolStorage_OOM);
+        using report_t = void (*)(void*, uint32_t, uint32_t, uint64_t, uint32_t);
+        static UniversalRelocFunc<report_t> report(Detail::AddressHashes::Memory_PoolStorage_ReportOOM);
 
-        auto pool = T::Get();
-        oom(pool->storage, aSize, aAlignment);
+        auto storage = T::Get()->storage;
+        if (storage->oomHandler)
+        {
+            report(storage->oomHandler, storage->allocatorhandle, storage->allocatorId, aSize, aAlignment);
+        }
     }
 };
 

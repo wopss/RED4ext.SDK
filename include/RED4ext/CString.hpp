@@ -15,6 +15,13 @@ struct IAllocator;
 
 struct CString
 {
+    enum class EStorage : uint32_t
+    {
+        Inline = 0,
+        OwnedHeap,
+        NonOwned
+    };
+
     CString(Memory::IAllocator* aAllocator = nullptr);
     CString(const char* aText, Memory::IAllocator* aAllocator = nullptr);
     CString(const char* aText, uint32_t aLength, Memory::IAllocator* aAllocator = nullptr);
@@ -75,12 +82,12 @@ struct CString
     } text; // 00
 #pragma pack(pop)
 
-    uint32_t length;               // 14
+    uint32_t length : 30;          // 14
+    EStorage storage : 2;          // 14
     Memory::IAllocator* allocator; // 18
 };
 RED4EXT_ASSERT_SIZE(CString, 0x20);
 RED4EXT_ASSERT_OFFSET(CString, text, 0x00);
-RED4EXT_ASSERT_OFFSET(CString, length, 0x14);
 RED4EXT_ASSERT_OFFSET(CString, allocator, 0x18);
 
 template<typename T>

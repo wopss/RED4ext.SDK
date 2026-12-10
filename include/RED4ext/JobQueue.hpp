@@ -7,9 +7,12 @@
 
 namespace RED4ext
 {
+struct JobGroup;
+
 namespace JobInternals
 {
 void SetLocalThreadParam(uint8_t aParam);
+void SetLocalThreadParam(const JobGroup& aGroup);
 } // namespace JobInternals
 
 /**
@@ -117,11 +120,12 @@ struct JobGroup
     uint64_t unk08;     // 08
     uint64_t unk10;     // 10
     uint64_t unk18;     // 18
-    uint64_t unk20;     // 20
+    JobHandle* unk20;   // 20 - Its internal params.unk00 is propagated to TLS::jobParam while a job runs
     uint64_t unk28;     // 28
     JobParamSet params; // 30
 };
 RED4EXT_ASSERT_SIZE(JobGroup, 0x38);
+RED4EXT_ASSERT_OFFSET(JobGroup, unk20, 0x20);
 RED4EXT_ASSERT_OFFSET(JobGroup, params, 0x30);
 
 /**
@@ -189,7 +193,7 @@ struct JobClosure : JobInstance
 
     static void HandleTarget(HandlerPtr aTarget, const JobGroup& aGroup)
     {
-        JobInternals::SetLocalThreadParam(aGroup.params.unk02);
+        JobInternals::SetLocalThreadParam(aGroup);
 
         if constexpr (Detail::IsJobHandlerWithGroupParam<HandlerType>)
         {
@@ -312,7 +316,7 @@ struct ParallelJobClosure : ParallelJobInstance
             return;
         }
 
-        JobInternals::SetLocalThreadParam(aGroup.params.unk02);
+        JobInternals::SetLocalThreadParam(aGroup);
 
         if constexpr (Detail::IsJobHandlerWithRangeAndGroupParams<HandlerType>)
         {
@@ -344,7 +348,7 @@ struct ParallelJobClosure : ParallelJobInstance
     {
         if (aFinisher)
         {
-            JobInternals::SetLocalThreadParam(aGroup.params.unk02);
+            JobInternals::SetLocalThreadParam(aGroup);
 
             if constexpr (Detail::IsJobHandlerWithIndexAndGroupParams<FinisherType>)
             {

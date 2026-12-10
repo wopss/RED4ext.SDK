@@ -40,7 +40,7 @@ struct IFunction
 RED4EXT_ASSERT_SIZE(IFunction, 0x8);
 
 template<typename T>
-using ScriptingFunction_t = void (*)(IScriptable*, CStackFrame*, T, int64_t);
+using NativeFunction = void (*)(IScriptable*, CStackFrame*, T, const rtti::IType*);
 
 struct CBaseFunction : IFunction
 {
@@ -93,6 +93,30 @@ struct CBaseFunction : IFunction
     int64_t unkE0;                  // E0
     CBaseFunction* unkE8;           // E8 - Redirect target used by the script call path when set
 
+protected:
+    static constexpr uint32_t FirstStaticHandlerIndex = 255;
+
+    static void Construct(CBaseFunction* aMemory, CName aFullName, CName aShortName, Flags aFlags)
+    {
+        using func_t = CBaseFunction* (*)(CBaseFunction*, CName, CName, Flags);
+        static UniversalRelocFunc<func_t> func(Detail::AddressHashes::CBaseFunction_ctor);
+        func(aMemory, aFullName, aShortName, aFlags);
+    }
+
+    static uint32_t RegisterStaticHandler(void* aHandler)
+    {
+        static UniversalRelocPtr<uint32_t> s_handlerCount(Detail::AddressHashes::CBaseFunction_RegisteredHandlerCount);
+        static UniversalRelocPtr<void*> s_handlers(Detail::AddressHashes::CBaseFunction_StaticHandlers);
+
+        auto& handlerCount = *s_handlerCount.GetAddr();
+        auto handlers = s_handlers.GetAddr();
+
+        const auto regIndex = FirstStaticHandlerIndex + handlerCount++;
+        handlers[regIndex] = aHandler;
+
+        return regIndex;
+    }
+
 private:
     using Handler_t = void (*)(void*, RED4ext::CStackFrame&, void*, rtti::IType*);
 
@@ -108,7 +132,7 @@ RED4EXT_ASSERT_OFFSET(CBaseFunction, flags, 0xA8);
 struct CGlobalFunction : CBaseFunction
 {
     template<typename T>
-    static CGlobalFunction* Create(const char* aFullName, const char* aShortName, ScriptingFunction_t<T> aFunc)
+    static CGlobalFunction* Create(const char* aFullName, const char* aShortName, NativeFunction<T> aFunc)
     {
         Memory::RTTIFunctionAllocator allocator;
         auto memory = allocator.Alloc<CGlobalFunction>();
@@ -117,9 +141,11 @@ struct CGlobalFunction : CBaseFunction
             auto fullName = CNamePool::Add(aFullName);
             auto shortName = CNamePool::Add(aShortName);
 
-            using func_t = CGlobalFunction* (*)(CGlobalFunction*, CName, CName, ScriptingFunction_t<T>);
-            static UniversalRelocFunc<func_t> func(Detail::AddressHashes::CGlobalFunction_ctor);
-            func(memory, fullName, shortName, aFunc);
+            Construct(memory, fullName, shortName, {.isNative = true, .isStatic = true});
+
+            static UniversalRelocVtbl vtbl(Detail::AddressHashes::CGlobalFunction_vtbl);
+            vtbl.ApplyTo(memory);
+            memory->regIndex = RegisterStaticHandler(reinterpret_cast<void*>(aFunc));
         }
 
         return memory;
@@ -134,7 +160,7 @@ struct CClassFunction : CBaseFunction
 {
     template<typename T>
     static CClassFunction* Create(CClass* aParent, const char* aFullName, const char* aShortName,
-                                  ScriptingFunction_t<T> aFunc, Flags aFlags = {})
+                                  NativeFunction<T> aFunc, Flags aFlags = {})
     {
         Memory::RTTIFunctionAllocator allocator;
         auto memory = allocator.Alloc<CClassFunction>();
@@ -143,7 +169,7 @@ struct CClassFunction : CBaseFunction
             auto fullName = CNamePool::Add(aFullName);
             auto shortName = CNamePool::Add(aShortName);
 
-            using func_t = CClassFunction* (*)(CClassFunction*, CClass*, CName, CName, ScriptingFunction_t<T>, Flags);
+            using func_t = CClassFunction* (*)(CClassFunction*, CClass*, CName, CName, NativeFunction<T>, Flags);
             static UniversalRelocFunc<func_t> func(Detail::AddressHashes::CClassFunction_ctor);
             func(memory, aParent, fullName, shortName, aFunc, aFlags);
         }
@@ -162,7 +188,7 @@ struct CClassStaticFunction : CClassFunction
 {
     template<typename T>
     static CClassStaticFunction* Create(CClass* aParent, const char* aFullName, const char* aShortName,
-                                        ScriptingFunction_t<T> aFunc, Flags aFlags = {})
+                                        NativeFunction<T> aFunc, Flags aFlags = {})
     {
         Memory::RTTIFunctionAllocator allocator;
         auto memory = allocator.Alloc<CClassStaticFunction>();
@@ -171,10 +197,14 @@ struct CClassStaticFunction : CClassFunction
             auto fullName = CNamePool::Add(aFullName);
             auto shortName = CNamePool::Add(aShortName);
 
-            using func_t =
-                CClassStaticFunction* (*)(CClassStaticFunction*, CClass*, CName, CName, ScriptingFunction_t<T>, Flags);
-            static UniversalRelocFunc<func_t> func(Detail::AddressHashes::CClassStaticFunction_ctor);
-            func(memory, aParent, fullName, shortName, aFunc, aFlags);
+            aFlags.isNative = true;
+            aFlags.isStatic = true;
+            Construct(memory, fullName, shortName, aFlags);
+            memory->parent = aParent;
+
+            static UniversalRelocVtbl vtbl(Detail::AddressHashes::CClassStaticFunction_vtbl);
+            vtbl.ApplyTo(memory);
+            memory->regIndex = RegisterStaticHandler(reinterpret_cast<void*>(aFunc));
         }
 
         return memory;

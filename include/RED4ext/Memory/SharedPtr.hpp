@@ -180,14 +180,12 @@ protected:
         }
     }
 
-    // This is here and not in RefCnt because the function we use expects a pointer to a SharedPtr.
     void DecWeakRef()
     {
-        if (refCount)
+        if (refCount && InterlockedDecrement(&refCount->weakRefs) == 0)
         {
-            // This function also deallocates RefCnt when weakRefs reaches 0.
-            static UniversalRelocFunc<void (*)(SharedPtrBase*)> decWeakRefFn(Detail::AddressHashes::Handle_DecWeakRef);
-            decWeakRefFn(this);
+            Memory::Delete(refCount);
+            refCount = nullptr;
         }
     }
 };

@@ -176,6 +176,15 @@ public:
         return m_address;
     }
 
+    /**
+     * @brief Replace the virtual table pointer of an object with this one.
+     * @param aInstance The object.
+     */
+    inline void ApplyTo(void* aInstance) const
+    {
+        *static_cast<uintptr_t**>(aInstance) = m_address;
+    }
+
 private:
     uintptr_t* m_address;
 };

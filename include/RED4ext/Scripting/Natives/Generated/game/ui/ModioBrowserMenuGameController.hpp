@@ -59,9 +59,9 @@ struct ModioBrowserMenuGameController : game::ui::MenuGameController
     bool bHasAtLeastOneModEnabled; // 612
     bool bHasAtLeastOneModDisabled; // 613
     bool bIsPregame; // 614
-    uint8_t unk615[0xDA8 - 0x615]; // 615
+    uint8_t unk615[0xDB8 - 0x615]; // 615
 };
-RED4EXT_ASSERT_SIZE(ModioBrowserMenuGameController, 0xDA8);
+RED4EXT_ASSERT_SIZE(ModioBrowserMenuGameController, 0xDB8);
 } // namespace game::ui
 using gameuiModioBrowserMenuGameController = game::ui::ModioBrowserMenuGameController;
 using ModioBrowserMenuGameController = game::ui::ModioBrowserMenuGameController;

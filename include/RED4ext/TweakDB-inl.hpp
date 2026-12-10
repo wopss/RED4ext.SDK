@@ -441,9 +441,15 @@ RED4EXT_INLINE const RED4ext::TweakDB::FlatValue* RED4ext::TweakDB::GetDefaultFl
 
 RED4EXT_INLINE RED4ext::TweakDB* RED4ext::TweakDB::Get()
 {
-    using Get_t = TweakDB* (*)();
-    static UniversalRelocFunc<Get_t> func(Detail::AddressHashes::TweakDB_Get);
-    return func();
+    static UniversalRelocPtr<TweakDB*> instance(Detail::AddressHashes::TweakDB_Instance);
+    if (!instance)
+    {
+        using Init_t = void (*)();
+        static UniversalRelocFunc<Init_t> init(Detail::AddressHashes::TweakDB_Init);
+        init();
+    }
+
+    return instance;
 }
 
 RED4EXT_INLINE int32_t RED4ext::TweakDB::FlatValue::ToTDBOffset() const

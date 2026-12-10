@@ -9,7 +9,7 @@
 
 RED4EXT_INLINE RED4ext::OpcodeHandlers::Handler_t RED4ext::OpcodeHandlers::Get(uint8_t aOpcode)
 {
-    static UniversalRelocPtr<Handler_t> opcodes(Detail::AddressHashes::OpcodeHandlers);
+    static UniversalRelocPtr<Handler_t> opcodes(Detail::AddressHashes::CBaseFunction_StaticHandlers);
     return opcodes.GetAddr()[aOpcode];
 }
 

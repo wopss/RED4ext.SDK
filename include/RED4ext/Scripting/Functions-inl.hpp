@@ -84,7 +84,7 @@ RED4EXT_INLINE bool RED4ext::CBaseFunction::Execute_(CStack* aStack)
 
 RED4EXT_INLINE RED4ext::CBaseFunction::Handler_t RED4ext::CBaseFunction::GetHandler(uint32_t aIndex)
 {
-    static UniversalRelocPtr<Handler_t*> handlers(Detail::AddressHashes::CBaseFunction_Handlers);
+    static UniversalRelocPtr<Handler_t*> handlers(Detail::AddressHashes::CBaseFunction_MemberHandlers);
     return handlers[aIndex];
 }
 

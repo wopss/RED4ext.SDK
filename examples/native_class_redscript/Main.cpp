@@ -14,10 +14,11 @@ RED4ext::CClass* MyCustomClass::GetNativeType()
     return &cls;
 }
 
-void GetNumber(RED4ext::IScriptable* aContext, RED4ext::CStackFrame* aFrame, float* aOut, int64_t a4)
+void GetNumber(RED4ext::IScriptable* aContext, RED4ext::CStackFrame* aFrame, float* aOut,
+               const RED4ext::rtti::IType* aResultType)
 {
     RED4EXT_UNUSED_PARAMETER(aContext);
-    RED4EXT_UNUSED_PARAMETER(a4);
+    RED4EXT_UNUSED_PARAMETER(aResultType);
 
     aFrame->code++; // skip ParamEnd
     *aOut = 6.25;

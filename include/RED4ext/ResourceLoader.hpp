@@ -7,6 +7,7 @@
 #include <RED4ext/Containers/DynArray.hpp>
 #include <RED4ext/Detail/AddressHashes.hpp>
 #include <RED4ext/HashMap.hpp>
+#include <RED4ext/IO/IOContext.hpp>
 #include <RED4ext/JobQueue.hpp>
 #include <RED4ext/Memory/Allocators.hpp>
 #include <RED4ext/Memory/SharedPtr.hpp>
@@ -30,14 +31,12 @@ struct ResourceToken
 
     ~ResourceToken()
     {
-        if (!IsFinished())
+        if (!IsFinished() && unk38)
         {
-            using CancelUnk38_t = void (*)(void*);
-            static UniversalRelocFunc<CancelUnk38_t> CancelUnk38(Detail::AddressHashes::ResourceToken_CancelUnk38);
-            CancelUnk38(unk38);
+            unk38->RequestCancel();
         }
 
-        using DestructUnk38_t = void (*)(void**);
+        using DestructUnk38_t = void (*)(IOContext**);
         static UniversalRelocFunc<DestructUnk38_t> DestructUnk38(Detail::AddressHashes::ResourceToken_DestructUnk38);
         DestructUnk38(&unk38);
     }
@@ -103,8 +102,8 @@ struct ResourceToken
     DynArray<SharedPtr<ResourceToken<>>> dependencies; // 10
     SharedSpinLock lock;                               // 20
     Handle<T> resource;                                // 28
-    void* unk38;                                       // 38 - SharedPtr<Unk38>.instance
-    void* unk40;                                       // 40 - SharedPtr<Unk38>.refCount
+    IOContext* unk38;                                  // 38 - SharedPtr<IOContext>.instance
+    void* unk40;                                       // 40 - SharedPtr<IOContext>.refCount
     ResourcePath path;                                 // 48
     JobHandle job;                                     // 50
     volatile int32_t finished;                         // 58
@@ -202,13 +201,10 @@ struct ResourceLoader
     template<typename T = CResource>
     SharedPtr<ResourceToken<T>> LoadAsync(ResourcePath aPath)
     {
-        using LoadAsync_t = uintptr_t (*)(ResourceLoader*, SharedPtr<ResourceToken<T>>&, ResourcePath);
-        static UniversalRelocFunc<LoadAsync_t> func(Detail::AddressHashes::ResourceLoader_IssueLoadingRequestByPath);
+        ResourceRequest request;
+        request.path = aPath;
 
-        SharedPtr<ResourceToken<T>> token;
-        func(this, token, aPath);
-
-        return token;
+        return LoadAsync<T>(request);
     }
 
     template<typename T = CResource>

@@ -1,8 +1,10 @@
 #pragma once
 
+#include <string>
 #include <type_traits>
 
 #include <RED4ext/CName.hpp>
+#include <RED4ext/CNamePool.hpp>
 #include <RED4ext/CString.hpp>
 #include <RED4ext/Callback.hpp>
 #include <RED4ext/Containers/DynArray.hpp>
@@ -397,21 +399,49 @@ RED4EXT_ASSERT_OFFSET(CRTTIPointerType, unk20, 0x20);
 struct CRTTIScriptReferenceType : rtti::IType
 {
     // No need for a destructor as it doesn't do anything
-    static CRTTIScriptReferenceType* New(void* aMemory, void* aUnknownArg = nullptr)
+    static CRTTIScriptReferenceType* New(void* aMemory, rtti::IType* aInnerType = nullptr)
     {
-        using func_t = void (*)(void*, void*);
-        static UniversalRelocFunc<func_t> func(Detail::AddressHashes::CRTTIScriptReferenceType_ctor);
-        func(aMemory, aUnknownArg);
+        static UniversalRelocVtbl vtbl(Detail::AddressHashes::CRTTIScriptReferenceType_vtbl);
 
-        return (CRTTIScriptReferenceType*)aMemory;
+        auto type = static_cast<CRTTIScriptReferenceType*>(aMemory);
+        vtbl.ApplyTo(type);
+        type->unk8 = nullptr;
+        type->innerType = aInnerType;
+        type->unk18 = 0;
+        type->name = 0ull;
+
+        if (aInnerType)
+        {
+            type->name = ComputeName(aInnerType->GetName());
+        }
+
+        return type;
     }
 
     template<class T>
     void Set(rtti::IType* aBaseType, const T* aValue)
     {
-        using func_t = void (*)(CRTTIScriptReferenceType*, rtti::IType*, const T*);
-        static UniversalRelocFunc<func_t> func(Detail::AddressHashes::CRTTIScriptReferenceType_Set);
-        func(this, aBaseType, aValue);
+        unk18 = reinterpret_cast<int64_t>(aValue);
+        innerType = aBaseType;
+
+        if (!aBaseType)
+        {
+            return;
+        }
+
+        name = aBaseType->GetComputedName();
+        if (name.IsNone())
+        {
+            name = ComputeName(aBaseType->GetName());
+        }
+    }
+
+    static CName ComputeName(CName aInnerName)
+    {
+        std::string name("script_ref:");
+        name += aInnerName.ToString();
+
+        return CNamePool::Add(name.c_str());
     }
 
     rtti::IType* innerType; // 10

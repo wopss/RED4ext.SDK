@@ -8,6 +8,27 @@ and this project adheres to
 
 ## [Unreleased]
 
+### Added
+
+- Add support for game version 2.51, use `RED4EXT_V1_RUNTIME_VERSION_2_51` to
+  target it (#241).
+- Add `IOContext` with `RequestCancel()`, used by `ResourceToken` (#241).
+- Add `Memory::Vault::Free()` and the vault's slab, TLSF and big size
+  allocators (#241).
+- Add `UniversalRelocVtbl::ApplyTo()` for replacing the virtual table of an
+  object (#241).
+
+### Changed
+
+- Update RTTI-generated structs and enums for game version 2.51 (#241).
+- Rename `SSwapChainData::backBufferRtvs` to `backBuffers` and change its type
+  to `ComPtr<ID3D12Resource>` (#241).
+- Rename `SSwapChainData::backBufferUavs` to `backBufferRtvs` (#241).
+- Rename `ScriptingFunction_t` to `NativeFunction` and change its last
+  parameter to `const rtti::IType*` (#241).
+- Split `CString::length` into the `length` and `storage` bit-fields (#241).
+- Change `ResourceToken::unk38` type to `IOContext*` (#241).
+
 ## [1.1.0] - 2026-12-09
 
 ### Added
