@@ -8,7 +8,8 @@
 namespace RED4ext::Detail::AddressHashes
 {
 #pragma region CBaseFunction
-constexpr std::uint32_t CBaseFunction_Handlers = 0x5A7D28A9;
+constexpr std::uint32_t CBaseFunction_MemberHandlers = 0x5A7D28A9;
+constexpr std::uint32_t CBaseFunction_StaticHandlers = 0x39532858;
 constexpr std::uint32_t CBaseFunction_ctor = 3595897725UL;
 constexpr std::uint32_t CBaseFunction_RegisteredHandlerCount = 4107604748UL;
 constexpr std::uint32_t CBaseFunction_ExecuteScripted = 0xE1F920D6;
@@ -92,7 +93,6 @@ constexpr std::uint32_t CRTTIRegistrator_RTTIAsyncId = 0xDDBD19E8;
 
 #pragma region CRTTIScriptReferenceType
 constexpr std::uint32_t CRTTIScriptReferenceType_vtbl = 3894676671UL;
-constexpr std::uint32_t CRTTIScriptReferenceType_ComputeName = 1604391986UL;
 #pragma endregion
 
 #pragma region CRTTISystem
@@ -185,31 +185,27 @@ constexpr std::uint32_t Memory_Vault_Alloc = 0x902A14E0;
 constexpr std::uint32_t Memory_Vault_AllocAligned = 0x516917DD;
 constexpr std::uint32_t Memory_Vault_Realloc = 0x770A17AC;
 constexpr std::uint32_t Memory_Vault_ReallocAligned = 0x56961AA9;
-constexpr std::uint32_t Memory_Vault_FreeSmall = 2770670895UL;
-constexpr std::uint32_t Memory_Vault_FreeMedium = 694163250UL;
-constexpr std::uint32_t Memory_Vault_FreeLarge = 789713690UL;
+constexpr std::uint32_t Memory_SlabAllocator_Free = 2770670895UL;
+constexpr std::uint32_t Memory_TLSFAllocator_Free = 694163250UL;
+constexpr std::uint32_t Memory_BigSizeAllocator_Free = 789713690UL;
 constexpr std::uint32_t Memory_Vault_Unk1 = 0x19EC1367;
 constexpr std::uint32_t Memory_PoolStorage_ReportOOM = 1055528953UL;
 constexpr std::uint32_t Memory_PoolScript_vtbl = 0x600407D7;
 #pragma endregion
 
-#pragma region OpcodeHandlers
-constexpr std::uint32_t OpcodeHandlers = 0x39532858;
+#pragma region PackageObjectLoader
+constexpr std::uint32_t PackageObjectLoader_Initialize = 2318998714;
+constexpr std::uint32_t PackageObjectLoader_LoadSync = 2038372664;
+constexpr std::uint32_t PackageObjectLoader_LoadAsync = 3819248393;
 #pragma endregion
 
-#pragma region ObjectPackageExtractor
-constexpr std::uint32_t ObjectPackageExtractor_Initialize = 2318998714;
-constexpr std::uint32_t ObjectPackageExtractor_ExtractSync = 2038372664;
-constexpr std::uint32_t ObjectPackageExtractor_ExtractAsync = 3819248393;
+#pragma region EntityLayoutLoader
+constexpr std::uint32_t EntityLayoutLoader_OnReadUserLayout = 1632836642;
+constexpr std::uint32_t EntityLayoutLoader_Load = 1285757088;
 #pragma endregion
 
-#pragma region ObjectPackageReader
-constexpr std::uint32_t ObjectPackageReader_OnReadHeader = 1632836642;
-constexpr std::uint32_t ObjectPackageReader_ReadHeader = 1285757088;
-#pragma endregion
-
-#pragma region BasePackageReader
-constexpr std::uint32_t BasePackageReader_ReadHeader = 3410956665;
+#pragma region PackageLayoutLoader
+constexpr std::uint32_t PackageLayoutLoader_Load = 3410956665;
 #pragma endregion
 
 #pragma region ResourceDepot

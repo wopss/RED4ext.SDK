@@ -297,6 +297,20 @@ public:
         }
     }
 
+    template<typename U>
+    requires std::is_convertible_v<T*, U*>
+    operator const SharedPtr<U>&() const noexcept
+    {
+        return *reinterpret_cast<const SharedPtr<U>*>(this);
+    }
+
+    template<typename U>
+    requires std::is_convertible_v<T*, U*>
+    operator SharedPtr<U>&() & noexcept
+    {
+        return *reinterpret_cast<SharedPtr<U>*>(this);
+    }
+
     SharedPtr& operator=(const SharedPtr& aRhs) noexcept
     {
         SharedPtr(aRhs).Swap(*this);
