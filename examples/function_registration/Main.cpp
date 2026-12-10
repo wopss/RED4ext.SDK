@@ -11,16 +11,17 @@
  *  RED4ext::IScriptable* aContext
  *  RED4ext::CStackFrame* aFrame
  *  type* aOut
- *  int64_t a4
+ *  const RED4ext::rtti::IType* aResultType
  *
  * You have to take care of the type conversion from stack variables, stack management, etc..
  */
 
-void MyGlobalFunc(RED4ext::IScriptable* aContext, RED4ext::CStackFrame* aFrame, RED4ext::CString* aOut, int64_t a4)
+void MyGlobalFunc(RED4ext::IScriptable* aContext, RED4ext::CStackFrame* aFrame, RED4ext::CString* aOut,
+                  const RED4ext::rtti::IType* aResultType)
 {
     RED4EXT_UNUSED_PARAMETER(aContext);
     RED4EXT_UNUSED_PARAMETER(aFrame);
-    RED4EXT_UNUSED_PARAMETER(a4);
+    RED4EXT_UNUSED_PARAMETER(aResultType);
 
     /*
      * You have to take care of the stack and other things, the game usually increase the "code" pointer if they read a
@@ -35,11 +36,12 @@ void MyGlobalFunc(RED4ext::IScriptable* aContext, RED4ext::CStackFrame* aFrame, 
     }
 }
 
-void MyFunc(RED4ext::IScriptable* aContext, RED4ext::CStackFrame* aFrame, int32_t* aOut, int64_t a4)
+void MyFunc(RED4ext::IScriptable* aContext, RED4ext::CStackFrame* aFrame, int32_t* aOut,
+            const RED4ext::rtti::IType* aResultType)
 {
     RED4EXT_UNUSED_PARAMETER(aContext);
     RED4EXT_UNUSED_PARAMETER(aFrame);
-    RED4EXT_UNUSED_PARAMETER(a4);
+    RED4EXT_UNUSED_PARAMETER(aResultType);
 
     /*
      * You have to take care of the stack and other things, the game usually increase the "code" pointer if they read a
@@ -53,11 +55,12 @@ void MyFunc(RED4ext::IScriptable* aContext, RED4ext::CStackFrame* aFrame, int32_
     }
 }
 
-void MyStaticFunc(RED4ext::IScriptable* aContext, RED4ext::CStackFrame* aFrame, bool* aOut, int64_t a4)
+void MyStaticFunc(RED4ext::IScriptable* aContext, RED4ext::CStackFrame* aFrame, bool* aOut,
+                  const RED4ext::rtti::IType* aResultType)
 {
     RED4EXT_UNUSED_PARAMETER(aContext);
     RED4EXT_UNUSED_PARAMETER(aFrame);
-    RED4EXT_UNUSED_PARAMETER(a4);
+    RED4EXT_UNUSED_PARAMETER(aResultType);
 
     /*
      * You have to take care of the stack and other things, the game usually increase the "code" pointer if they read a

@@ -33,10 +33,10 @@ struct ResourceToken
     {
         if (!IsFinished() && unk38)
         {
-            static_cast<IOContext*>(unk38)->RequestCancel();
+            unk38->RequestCancel();
         }
 
-        using DestructUnk38_t = void (*)(void**);
+        using DestructUnk38_t = void (*)(IOContext**);
         static UniversalRelocFunc<DestructUnk38_t> DestructUnk38(Detail::AddressHashes::ResourceToken_DestructUnk38);
         DestructUnk38(&unk38);
     }
@@ -102,8 +102,8 @@ struct ResourceToken
     DynArray<SharedPtr<ResourceToken<>>> dependencies; // 10
     SharedSpinLock lock;                               // 20
     Handle<T> resource;                                // 28
-    void* unk38;                                       // 38 - SharedPtr<Unk38>.instance
-    void* unk40;                                       // 40 - SharedPtr<Unk38>.refCount
+    IOContext* unk38;                                  // 38 - SharedPtr<IOContext>.instance
+    void* unk40;                                       // 40 - SharedPtr<IOContext>.refCount
     ResourcePath path;                                 // 48
     JobHandle job;                                     // 50
     volatile int32_t finished;                         // 58

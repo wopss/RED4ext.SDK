@@ -31,7 +31,6 @@ RED4EXT_INLINE void CommandListContext::Close()
 
 RED4EXT_INLINE void CommandListContext::FlushPendingBarriers()
 {
-    // Same as the game's inlined flush.
     if (pendingBarriers.Size())
     {
         commandList->ResourceBarrier(pendingBarriers.Size(), pendingBarriers.Data());

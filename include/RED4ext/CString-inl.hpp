@@ -12,6 +12,7 @@
 RED4EXT_INLINE RED4ext::CString::CString(Memory::IAllocator* aAllocator)
     : text{}
     , length(0)
+    , storage(EStorage::Inline)
     , allocator(aAllocator ? *reinterpret_cast<Memory::IAllocator**>(aAllocator) : nullptr)
 {
 }
@@ -61,12 +62,14 @@ RED4EXT_INLINE RED4ext::CString::~CString()
 
 RED4EXT_INLINE RED4ext::CString::CString(CString&& aOther) noexcept
     : length(aOther.length)
+    , storage(aOther.storage)
     , allocator(aOther.allocator)
 {
     std::memmove(&text, &aOther.text, sizeof(text));
 
     std::memset(&aOther.text, 0, sizeof(aOther.text));
     aOther.length = 0;
+    aOther.storage = EStorage::Inline;
     aOther.allocator = nullptr;
 }
 
@@ -82,10 +85,12 @@ RED4EXT_INLINE RED4ext::CString& RED4ext::CString::operator=(CString&& aRhs) noe
     std::memmove(&text, &aRhs.text, sizeof(text));
 
     length = aRhs.length;
+    storage = aRhs.storage;
     allocator = aRhs.allocator;
 
     std::memset(&aRhs.text, 0, sizeof(aRhs.text));
     aRhs.length = 0;
+    aRhs.storage = EStorage::Inline;
     aRhs.allocator = nullptr;
 
     return *this;
@@ -125,7 +130,7 @@ RED4EXT_INLINE bool RED4ext::CString::operator==(const CString& aRhs) const noex
 
 RED4EXT_INLINE bool RED4ext::CString::IsInline() const noexcept
 {
-    return length < 0x40000000;
+    return storage == EStorage::Inline;
 }
 
 RED4EXT_INLINE const char* RED4ext::CString::c_str() const noexcept
@@ -140,5 +145,5 @@ RED4EXT_INLINE const char* RED4ext::CString::c_str() const noexcept
 
 RED4EXT_INLINE uint32_t RED4ext::CString::Length() const noexcept
 {
-    return length & 0x3FFFFFFF;
+    return length;
 }

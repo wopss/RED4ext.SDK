@@ -20,6 +20,14 @@ RED4EXT_INLINE void RED4ext::JobInternals::SetLocalThreadParam(uint8_t aParam)
     tls->jobParam = aParam;
 }
 
+RED4EXT_INLINE void RED4ext::JobInternals::SetLocalThreadParam(const JobGroup& aGroup)
+{
+    if (aGroup.unk20)
+    {
+        SetLocalThreadParam(aGroup.unk20->internal->params.unk00);
+    }
+}
+
 RED4EXT_INLINE RED4ext::JobFamily::JobFamily(const char* aName) noexcept
     : name(aName)
     , unk08("src")
@@ -93,7 +101,6 @@ RED4EXT_INLINE void RED4ext::JobHandle::Join(const JobHandle& aOther)
         return;
     }
 
-    // The game inlines this as dispatching an empty job that waits for aOther and signals this handle.
     static JobFamily s_family;
 
     JobInstance job(+[](void*, const JobGroup&) {}, nullptr, &s_family);
@@ -135,7 +142,7 @@ RED4EXT_INLINE void RED4ext::JobHandle::ReleaseInternalHandle()
             static UniversalRelocPtr<Memory::PoolStorage> storage(Detail::AddressHashes::JobInternalHandle_PoolStorage);
 
             Memory::AllocationResult allocation{internal, 0};
-            Memory::VaultFree(storage.GetAddr()->GetAllocatorStorage<Memory::Vault>(), allocation);
+            storage.GetAddr()->GetAllocatorStorage<Memory::Vault>()->Free(allocation);
         }
 
         internal = nullptr;
@@ -147,7 +154,6 @@ RED4EXT_INLINE RED4ext::JobQueue::JobQueue(const JobGroup& aGroup)
     using func_t = JobQueue* (*)(JobQueue*, uint8_t, uint8_t, uint64_t);
     static UniversalRelocFunc<func_t> func(Detail::AddressHashes::JobQueue_ctor_FromParams);
 
-    // Same as the game's inlined group constructor: inherit the group's params and the parent queue's settings.
     auto parent = aGroup.unk20->internal;
     func(this, aGroup.params.unk00, parent->params.unk00, parent->unk10);
     unk20 = reinterpret_cast<uintptr_t>(aGroup.unk20);

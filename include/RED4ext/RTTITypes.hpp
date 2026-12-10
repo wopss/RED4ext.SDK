@@ -1,8 +1,10 @@
 #pragma once
 
+#include <string>
 #include <type_traits>
 
 #include <RED4ext/CName.hpp>
+#include <RED4ext/CNamePool.hpp>
 #include <RED4ext/CString.hpp>
 #include <RED4ext/Callback.hpp>
 #include <RED4ext/Containers/DynArray.hpp>
@@ -402,11 +404,11 @@ struct CRTTIScriptReferenceType : rtti::IType
         static UniversalRelocVtbl vtbl(Detail::AddressHashes::CRTTIScriptReferenceType_vtbl);
 
         auto type = static_cast<CRTTIScriptReferenceType*>(aMemory);
-        *reinterpret_cast<uintptr_t**>(type) = vtbl;
+        vtbl.ApplyTo(type);
         type->unk8 = nullptr;
         type->innerType = aInnerType;
         type->unk18 = 0;
-        type->name = CName();
+        type->name = 0ull;
 
         if (aInnerType)
         {
@@ -422,20 +424,24 @@ struct CRTTIScriptReferenceType : rtti::IType
         unk18 = reinterpret_cast<int64_t>(aValue);
         innerType = aBaseType;
 
-        if (aBaseType)
+        if (!aBaseType)
         {
-            auto computedName = aBaseType->GetComputedName();
-            name = !computedName.IsNone() ? computedName : ComputeName(aBaseType->GetName());
+            return;
+        }
+
+        name = aBaseType->GetComputedName();
+        if (name.IsNone())
+        {
+            name = ComputeName(aBaseType->GetName());
         }
     }
 
     static CName ComputeName(CName aInnerName)
     {
-        using func_t = CName* (*)(CName*, CName);
-        static UniversalRelocFunc<func_t> func(Detail::AddressHashes::CRTTIScriptReferenceType_ComputeName);
+        std::string name("script_ref:");
+        name += aInnerName.ToString();
 
-        CName name;
-        return *func(&name, aInnerName);
+        return CNamePool::Add(name.c_str());
     }
 
     rtti::IType* innerType; // 10

@@ -7,9 +7,12 @@
 
 namespace RED4ext
 {
+struct JobGroup;
+
 namespace JobInternals
 {
 void SetLocalThreadParam(uint8_t aParam);
+void SetLocalThreadParam(const JobGroup& aGroup);
 } // namespace JobInternals
 
 /**
@@ -124,18 +127,6 @@ struct JobGroup
 RED4EXT_ASSERT_SIZE(JobGroup, 0x38);
 RED4EXT_ASSERT_OFFSET(JobGroup, unk20, 0x20);
 RED4EXT_ASSERT_OFFSET(JobGroup, params, 0x30);
-
-namespace JobInternals
-{
-// Mirrors the game's job handlers, which propagate the param of the group's handle to the worker thread.
-inline void SetLocalThreadParam(const JobGroup& aGroup)
-{
-    if (aGroup.unk20)
-    {
-        SetLocalThreadParam(aGroup.unk20->internal->params.unk00);
-    }
-}
-} // namespace JobInternals
 
 /**
  * @brief A payload for the job dispatcher.

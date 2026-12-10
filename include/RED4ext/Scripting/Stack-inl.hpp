@@ -46,7 +46,7 @@ RED4EXT_INLINE RED4ext::CStack::CStack(void* aContext, CStackType* aArgs, uint32
     , result(aResult)
 {
     static UniversalRelocVtbl vtbl(Detail::AddressHashes::CStack_vtbl);
-    *reinterpret_cast<uintptr_t**>(this) = vtbl;
+    vtbl.ApplyTo(this);
 }
 
 RED4EXT_INLINE RED4ext::CStackFrame::CStackFrame(IScriptable* aContext, char* aCode, void* aUnk)
@@ -80,7 +80,6 @@ RED4EXT_INLINE RED4ext::CStackFrame::CStackFrame(IScriptable* aContext, char* aC
 
 RED4EXT_INLINE RED4ext::CStackFrame::~CStackFrame()
 {
-    // The game inlines this as a clear of the call map, which also releases its storage.
     using func_t = void (*)(void*);
     static UniversalRelocFunc<func_t> clear(Detail::AddressHashes::CStackFrame_ClearCallMap);
     clear(unk68);

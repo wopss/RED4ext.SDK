@@ -7,12 +7,13 @@
  * To run this plugin you need to load it with RED4ext (https://github.com/WopsS/RED4ext).
  */
 
-void PrintGameTime(RED4ext::IScriptable* aContext, RED4ext::CStackFrame* aFrame, void* aOut, int64_t a4)
+void PrintGameTime(RED4ext::IScriptable* aContext, RED4ext::CStackFrame* aFrame, void* aOut,
+                   const RED4ext::rtti::IType* aResultType)
 {
     RED4EXT_UNUSED_PARAMETER(aContext);
     RED4EXT_UNUSED_PARAMETER(aFrame);
     RED4EXT_UNUSED_PARAMETER(aOut);
-    RED4EXT_UNUSED_PARAMETER(a4);
+    RED4EXT_UNUSED_PARAMETER(aResultType);
 
     RED4ext::GameTime gameTime;
     RED4ext::ExecuteFunction("gameTimeSystem", "GetGameTime", &gameTime);
@@ -20,12 +21,13 @@ void PrintGameTime(RED4ext::IScriptable* aContext, RED4ext::CStackFrame* aFrame,
     std::cout << gameTime.ToString() << std::endl;
 }
 
-void ShiftGameTime(RED4ext::IScriptable* aContext, RED4ext::CStackFrame* aFrame, void* aOut, int64_t a4)
+void ShiftGameTime(RED4ext::IScriptable* aContext, RED4ext::CStackFrame* aFrame, void* aOut,
+                   const RED4ext::rtti::IType* aResultType)
 {
     RED4EXT_UNUSED_PARAMETER(aContext);
     RED4EXT_UNUSED_PARAMETER(aFrame);
     RED4EXT_UNUSED_PARAMETER(aOut);
-    RED4EXT_UNUSED_PARAMETER(a4);
+    RED4EXT_UNUSED_PARAMETER(aResultType);
 
     RED4ext::GameTime gameTime;
     RED4ext::ExecuteFunction("gameTimeSystem", "GetGameTime", &gameTime);

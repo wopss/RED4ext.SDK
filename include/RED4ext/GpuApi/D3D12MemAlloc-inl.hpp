@@ -22,7 +22,6 @@ RED4EXT_INLINE HRESULT D3D12MA::Allocator::CreateResource(const ALLOCATION_DESC*
         return E_INVALIDARG;
     }
 
-    // Same as the game's inlined D3D12MA::Allocator::CreateResource.
     struct CreateResourceParams
     {
         uint32_t variant;

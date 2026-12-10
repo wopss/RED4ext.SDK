@@ -182,7 +182,6 @@ protected:
 
     void DecWeakRef()
     {
-        // Same as the game's inlined weak release: RefCnt is deallocated when weakRefs reaches 0.
         if (refCount && InterlockedDecrement(&refCount->weakRefs) == 0)
         {
             Memory::Delete(refCount);
