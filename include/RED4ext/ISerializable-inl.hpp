@@ -7,6 +7,7 @@
 #include <RED4ext/Memory/Allocators.hpp>
 #include <RED4ext/RTTITypes.hpp>
 #include <RED4ext/Relocation.hpp>
+#include <RED4ext/SerializableMap.hpp>
 
 RED4EXT_INLINE RED4ext::ISerializable::ISerializable()
 {
@@ -17,9 +18,7 @@ RED4EXT_INLINE RED4ext::ISerializable::ISerializable()
 
 RED4EXT_INLINE RED4ext::ISerializable::~ISerializable()
 {
-    using func_t = void (*)(ISerializable*, uint64_t);
-    static UniversalRelocFunc<func_t> func(Detail::AddressHashes::ISerializable_Unregister);
-    func(this, unk28);
+    SerializableMap::Get()->Unregister(unk28);
 }
 
 RED4EXT_INLINE RED4ext::CClass* RED4ext::ISerializable::GetType()
