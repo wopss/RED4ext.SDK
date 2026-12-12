@@ -7,9 +7,18 @@
 
 namespace RED4ext
 {
+struct JobInternalHandle;
+struct JobGroup;
+struct JobInstance;
+struct ParallelJobInstance;
+
 namespace JobInternals
 {
 void SetLocalThreadParam(uint8_t aParam);
+void SetLocalThreadParam(const JobGroup& aGroup);
+void DispatchJob(const JobInstance& aJob, uint8_t aParam, JobInternalHandle* a3, JobInternalHandle* a4);
+void DispatchParallelJob(const ParallelJobInstance& aJob, uint8_t aParam, JobInternalHandle* a3, JobInternalHandle* a4);
+void* GetDispatcher();
 } // namespace JobInternals
 
 /**
@@ -117,11 +126,12 @@ struct JobGroup
     uint64_t unk08;     // 08
     uint64_t unk10;     // 10
     uint64_t unk18;     // 18
-    uint64_t unk20;     // 20
+    JobHandle* unk20;   // 20
     uint64_t unk28;     // 28
     JobParamSet params; // 30
 };
 RED4EXT_ASSERT_SIZE(JobGroup, 0x38);
+RED4EXT_ASSERT_OFFSET(JobGroup, unk20, 0x20);
 RED4EXT_ASSERT_OFFSET(JobGroup, params, 0x30);
 
 /**
@@ -136,11 +146,21 @@ struct JobInstance
     template<typename T>
     using HandleFunc = void (*)(TargetPtr<T> aTarget, const JobGroup& aGroup);
 
+    JobInstance()
+        : handler(&NoOpHandler)
+        , target(nullptr)
+        , family(&s_noOpFamily)
+        , unk18(0)
+        , unk1C(0)
+    {
+    }
+
     JobInstance(HandleFunc<void> aHandler, TargetPtr<void> aTarget, JobFamily* aFamily) noexcept
         : handler(aHandler)
         , target(aTarget)
         , family(aFamily)
         , unk18(0)
+        , unk1C(0)
     {
     }
 
@@ -150,13 +170,21 @@ struct JobInstance
         , target(reinterpret_cast<TargetPtr<void>>(aTarget))
         , family(aFamily)
         , unk18(0)
+        , unk1C(0)
     {
     }
+
+    static void NoOpHandler(TargetPtr<void>, const JobGroup&)
+    {
+    }
+
+    static inline JobFamily s_noOpFamily;
 
     HandleFunc<void> handler; // 00 - Called by job dispatcher to execute the job
     TargetPtr<void> target;   // 08 - Job data that is passed to the handler
     JobFamily* family;        // 10
-    uint64_t unk18;           // 18
+    uint32_t unk18;           // 18
+    uint16_t unk1C;           // 1C
 };
 RED4EXT_ASSERT_SIZE(JobInstance, 0x20);
 RED4EXT_ASSERT_OFFSET(JobInstance, handler, 0x00);
@@ -189,7 +217,7 @@ struct JobClosure : JobInstance
 
     static void HandleTarget(HandlerPtr aTarget, const JobGroup& aGroup)
     {
-        JobInternals::SetLocalThreadParam(aGroup.params.unk02);
+        JobInternals::SetLocalThreadParam(aGroup);
 
         if constexpr (Detail::IsJobHandlerWithGroupParam<HandlerType>)
         {
@@ -312,7 +340,7 @@ struct ParallelJobClosure : ParallelJobInstance
             return;
         }
 
-        JobInternals::SetLocalThreadParam(aGroup.params.unk02);
+        JobInternals::SetLocalThreadParam(aGroup);
 
         if constexpr (Detail::IsJobHandlerWithRangeAndGroupParams<HandlerType>)
         {
@@ -344,7 +372,7 @@ struct ParallelJobClosure : ParallelJobInstance
     {
         if (aFinisher)
         {
-            JobInternals::SetLocalThreadParam(aGroup.params.unk02);
+            JobInternals::SetLocalThreadParam(aGroup);
 
             if constexpr (Detail::IsJobHandlerWithIndexAndGroupParams<FinisherType>)
             {
@@ -470,7 +498,7 @@ public:
     uintptr_t unk08;    // 08
     JobHandle unk10;    // 10
     JobHandle unk18;    // 18
-    uintptr_t unk20;    // 20
+    JobHandle* unk20;   // 20
     JobParamSet params; // 28
     uint32_t unk2C;     // 2C
     bool captured;      // 30
