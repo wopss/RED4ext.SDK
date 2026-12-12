@@ -25,7 +25,7 @@ RED4EXT_INLINE RED4ext::CClass::CClass(CName aName, uint32_t aSize, Flags aFlags
     , funcsByName(Memory::RTTIAllocator::Get())
     , unkA8(Memory::RTTIAllocator::Get())
     , unkD8(0)
-    , unkE0(0)
+    , defaultObject(nullptr)
     , propsByName(Memory::RTTIAllocator::Get())
     , unk118(Memory::RTTIAllocator::Get())
     , unk128(Memory::RTTIAllocator::Get())
@@ -246,6 +246,16 @@ RED4EXT_INLINE void RED4ext::CClass::ClearScriptedData()
     using func_t = void (*)(CClass*);
     static UniversalRelocFunc<func_t> func(Detail::AddressHashes::CClass_ClearScriptedData);
     func(this);
+}
+
+RED4EXT_INLINE void* RED4ext::CClass::GetDefaultObject()
+{
+    if (!defaultObject)
+    {
+        defaultObject = CreateInstance(true);
+    }
+
+    return defaultObject;
 }
 
 RED4EXT_INLINE RED4ext::CEnum::CEnum(CName aName, int8_t aActualSize, Flags aFlags)
