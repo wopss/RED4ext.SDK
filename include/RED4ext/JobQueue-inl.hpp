@@ -14,17 +14,17 @@
 #include <RED4ext/Relocation.hpp>
 #include <RED4ext/TLS.hpp>
 
-RED4EXT_INLINE void RED4ext::JobInternals::SetLocalThreadParam(uint8_t aParam)
+RED4EXT_INLINE void RED4ext::JobInternals::SetLocalThreadParam(uint8_t aIOPriority)
 {
     auto tls = TLS::Get();
-    tls->jobParam = aParam;
+    tls->ioPriority = aIOPriority;
 }
 
 RED4EXT_INLINE void RED4ext::JobInternals::SetLocalThreadParam(const JobGroup& aGroup)
 {
     if (aGroup.unk20)
     {
-        SetLocalThreadParam(aGroup.unk20->internal->params.unk00);
+        SetLocalThreadParam(aGroup.unk20->internal->ioPriority);
     }
 }
 
@@ -66,13 +66,6 @@ RED4EXT_INLINE RED4ext::JobFamily::JobFamily(const char* aName) noexcept
     , unk34(1)
     , unk38(0)
     , unk3C(0)
-{
-}
-
-RED4EXT_INLINE RED4ext::JobParamSet::JobParamSet() noexcept
-    : unk00(0)
-    , unk01(0)
-    , unk02(255)
 {
 }
 
@@ -167,17 +160,17 @@ RED4EXT_INLINE void RED4ext::JobHandle::ReleaseInternalHandle()
 }
 
 RED4EXT_INLINE RED4ext::JobQueue::JobQueue(const JobGroup& aGroup)
-    : JobQueue(aGroup.params, aGroup.unk20->internal->unk10)
+    : JobQueue(aGroup.priority, aGroup.unk20->internal->ioPriority, aGroup.unk20->internal->unk10)
 {
     unk20 = aGroup.unk20;
 }
 
-RED4EXT_INLINE RED4ext::JobQueue::JobQueue(JobParamSet aParams, uintptr_t aUnk)
+RED4EXT_INLINE RED4ext::JobQueue::JobQueue(uint8_t aPriority, uint8_t aIOPriority, uintptr_t aUnk)
 {
     using func_t = JobQueue* (*)(JobQueue*, uint8_t, uint8_t, uint64_t);
     static UniversalRelocFunc<func_t> func(Detail::AddressHashes::JobQueue_ctor);
 
-    func(this, aParams.unk00, aParams.unk01, aUnk);
+    func(this, aPriority, aIOPriority, aUnk);
 }
 
 RED4EXT_INLINE RED4ext::JobQueue::~JobQueue()
@@ -206,12 +199,12 @@ RED4EXT_INLINE void RED4ext::JobQueue::Wait(const JobHandle& aJob)
 
 RED4EXT_INLINE void RED4ext::JobQueue::DispatchJob(const JobInstance& aJob)
 {
-    JobInternals::DispatchJob(aJob, params.unk00, unk10.internal, unk18.internal);
+    JobInternals::DispatchJob(aJob, priority, unk10.internal, unk18.internal);
 }
 
 RED4EXT_INLINE void RED4ext::JobQueue::DispatchJob(const ParallelJobInstance& aJob)
 {
-    JobInternals::DispatchParallelJob(aJob, params.unk00, unk10.internal, unk18.internal);
+    JobInternals::DispatchParallelJob(aJob, priority, unk10.internal, unk18.internal);
 }
 
 RED4EXT_INLINE void RED4ext::JobQueue::SyncWait()
