@@ -154,7 +154,6 @@ constexpr std::uint32_t ISerializable_sub_78 = 0xA1D93993;
 constexpr std::uint32_t ISerializable_sub_A0 = 0xED221B32;
 constexpr std::uint32_t ISerializable_sub_C0 = 0xDBE91251;
 constexpr std::uint32_t ISerializable_Counter = 2630817091;
-constexpr std::uint32_t ISerializable_Unregister = 1884624092;
 #pragma endregion
 
 #pragma region JobDispatcher
@@ -164,20 +163,15 @@ constexpr std::uint32_t JobDispatcher_DispatchParallelJob = 4117243690UL;
 #pragma endregion
 
 #pragma region JobHandle
-constexpr std::uint32_t JobHandle_dtor = 0x9E480A2E;
-constexpr std::uint32_t JobHandle_Join = 0x9C9C097C;
-#pragma endregion
-
-#pragma region JobInternalHandle
-constexpr std::uint32_t JobInternalHandle_Acquire = 0x6EFF1BD2;
+constexpr std::uint32_t JobHandle_ctor = 2098989227UL; // job::Counter::Counter
+constexpr std::uint32_t JobHandle_dtor = 1552942997UL; // job::Counter::~Counter
 #pragma endregion
 
 #pragma region JobQueue
-constexpr std::uint32_t JobQueue_ctor_FromGroup = 0xE750D4B;
-constexpr std::uint32_t JobQueue_ctor_FromParams = 0x82BD14F8;
-constexpr std::uint32_t JobQueue_dtor = 0x5AF4077C;
-constexpr std::uint32_t JobQueue_Capture = 0x41D12C4;
-constexpr std::uint32_t JobQueue_SyncWait = 3651996672UL;
+constexpr std::uint32_t JobQueue_ctor = 2193429752UL; // job::Builder::Builder
+constexpr std::uint32_t JobQueue_dtor = 1525942140UL; // job::Builder::~Builder
+constexpr std::uint32_t JobQueue_Capture = 69014212UL; // job::Builder::ExtractWaitCounter
+constexpr std::uint32_t JobQueue_SyncWait = 2318930076UL; // job::Builder::DispatchFenceExplicitly
 #pragma endregion
 
 #pragma region Memory
@@ -239,6 +233,10 @@ constexpr std::uint32_t ResourceToken_Fetch = 0x8C0918CA;
 constexpr std::uint32_t ResourceToken_OnLoaded = 0xEB4B25AB;
 constexpr std::uint32_t ResourceToken_CancelUnk38 = 0xF6E20CE6;
 constexpr std::uint32_t ResourceToken_DestructUnk38 = 0xE4551DBE;
+#pragma endregion
+
+#pragma region SerializableMap
+constexpr std::uint32_t SerializableMap = 2558660817UL; // GSerializableMap
 #pragma endregion
 
 #pragma region TTypedClass
