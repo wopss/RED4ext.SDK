@@ -50,9 +50,7 @@ struct SerializableMap
 
         aOut.Reserve(map.size);
 
-        map.ForEach([&aOut](auto, auto& aObject) {
-            aOut.PushBack(aObject);
-        });
+        map.ForEach([&aOut](auto, auto& aObject) { aOut.PushBack(aObject); });
     }
 
     static SerializableMap* Get()
