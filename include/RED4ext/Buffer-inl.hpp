@@ -170,13 +170,6 @@ RED4EXT_INLINE void RED4ext::DeferredDataBufferToken::OnLoaded(LoadedCallback&& 
                       { callback(self->buffer); });
 }
 
-RED4EXT_INLINE RED4ext::DeferredDataBufferCopyToken::~DeferredDataBufferCopyToken()
-{
-    using DestructUnk28_t = void (*)(void**);
-    static UniversalRelocFunc<DestructUnk28_t> DestructUnk28(Detail::AddressHashes::ResourceToken_DestructUnk38);
-    DestructUnk28(&unk28);
-}
-
 RED4EXT_INLINE void RED4ext::DeferredDataBufferCopyToken::OnLoaded(LoadedCallback&& aCallback) const
 {
     JobQueue jobQueue;

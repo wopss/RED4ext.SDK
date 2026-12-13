@@ -229,7 +229,6 @@ constexpr std::uint32_t ResourceReference_Reset = 0x2308246B;
 #pragma region ResourceToken
 constexpr std::uint32_t ResourceToken_Fetch = 0x8C0918CA;
 constexpr std::uint32_t ResourceToken_OnLoaded = 0xEB4B25AB;
-constexpr std::uint32_t ResourceToken_DestructUnk38 = 0xE4551DBE;
 #pragma endregion
 
 #pragma region SerializableMap

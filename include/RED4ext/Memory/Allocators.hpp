@@ -178,10 +178,13 @@ private:
         static UniversalRelocFunc<report_t> report(Detail::AddressHashes::Memory_PoolStorage_ReportOOM);
 
         auto storage = T::Get()->storage;
-        if (storage->oomHandler)
+        void* handler = storage->oomHandler;
+        if (!handler)
         {
-            report(storage->oomHandler, storage->allocatorhandle, storage->allocatorId, aSize, aAlignment);
+            handler = &Vault::Get()->defaultOomHandler;
         }
+
+        report(handler, storage->allocatorhandle, storage->allocatorId, aSize, aAlignment);
     }
 };
 

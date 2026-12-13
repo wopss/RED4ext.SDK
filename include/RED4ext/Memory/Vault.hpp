@@ -33,6 +33,14 @@ struct BigSizeAllocator
 };
 RED4EXT_ASSERT_SIZE(BigSizeAllocator, 0x340);
 
+struct OOMHandler
+{
+    uintptr_t* vtbl;        // 00
+    void* lock;             // 08
+    PoolRegistry* registry; // 10
+};
+RED4EXT_ASSERT_SIZE(OOMHandler, 0x18);
+
 // Thanks @expired6978 for decoding this struct.
 struct Vault
 {
@@ -49,12 +57,12 @@ struct Vault
     BigSizeAllocator bigSizeAllocator; // CE40
     PoolRegistry poolRegistry;         // D180
 };
-RED4EXT_ASSERT_SIZE(Vault, 0x1C188);
 RED4EXT_ASSERT_OFFSET(Vault, slabCaches, 0x100);
 RED4EXT_ASSERT_OFFSET(Vault, slabRange, 0xC900);
 RED4EXT_ASSERT_OFFSET(Vault, tlsfAllocator, 0xCD80);
 RED4EXT_ASSERT_OFFSET(Vault, bigSizeAllocator, 0xCE40);
 RED4EXT_ASSERT_OFFSET(Vault, poolRegistry, 0xD180);
+RED4EXT_ASSERT_OFFSET(Vault, defaultOomHandler, 0x275F8);
 } // namespace RED4ext::Memory
 
 #ifdef RED4EXT_HEADER_ONLY

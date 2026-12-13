@@ -3,7 +3,9 @@
 #include <cstdint>
 #include <functional>
 
+#include <RED4ext/Callback.hpp>
 #include <RED4ext/Common.hpp>
+#include <RED4ext/Memory/Allocators.hpp>
 
 namespace RED4ext
 {
@@ -20,13 +22,15 @@ constexpr EIOFlags operator&(EIOFlags aLhs, EIOFlags aRhs) noexcept
 
 struct IOContext
 {
+    using AllocatorType = Memory::EngineAllocator;
+
     /**
      * @brief Requests the cancellation of the pending I/O, unless it already finished or was requested before.
      */
     void RequestCancel();
 
     std::function<void()> onCancel; // 00
-    uint8_t unk40[0x88 - 0x40];     // 40
+    Callback<void (*)()> unk40;     // 40
     int64_t unk88;                  // 88 - -1 when there is nothing to cancel
     uint8_t unk90[0x96 - 0x90];     // 90
     bool cancelRequested;           // 96

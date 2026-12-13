@@ -31,14 +31,10 @@ struct ResourceToken
 
     ~ResourceToken()
     {
-        if (!IsFinished() && unk38)
+        if (!IsFinished() && ioContext)
         {
-            unk38->RequestCancel();
+            ioContext->RequestCancel();
         }
-
-        using DestructUnk38_t = void (*)(IOContext**);
-        static UniversalRelocFunc<DestructUnk38_t> DestructUnk38(Detail::AddressHashes::ResourceToken_DestructUnk38);
-        DestructUnk38(&unk38);
     }
 
     /**
@@ -102,8 +98,7 @@ struct ResourceToken
     DynArray<SharedPtr<ResourceToken<>>> dependencies; // 10
     SharedSpinLock lock;                               // 20
     Handle<T> resource;                                // 28
-    IOContext* unk38;                                  // 38 - SharedPtr<IOContext>.instance
-    void* unk40;                                       // 40 - SharedPtr<IOContext>.refCount
+    SharedPtr<IOContext> ioContext;                    // 38
     ResourcePath path;                                 // 48
     JobHandle job;                                     // 50
     volatile int32_t finished;                         // 58
@@ -114,7 +109,7 @@ struct ResourceToken
 };
 RED4EXT_ASSERT_SIZE(ResourceToken<>, 0x60);
 RED4EXT_ASSERT_OFFSET(ResourceToken<>, resource, 0x28);
-RED4EXT_ASSERT_OFFSET(ResourceToken<>, unk38, 0x38);
+RED4EXT_ASSERT_OFFSET(ResourceToken<>, ioContext, 0x38);
 RED4EXT_ASSERT_OFFSET(ResourceToken<>, finished, 0x58);
 RED4EXT_ASSERT_OFFSET(ResourceToken<>, error, 0x5C);
 
