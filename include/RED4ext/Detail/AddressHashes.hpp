@@ -158,8 +158,6 @@ constexpr std::uint32_t ISerializable_sub_78 = 0xA1D93993;
 constexpr std::uint32_t ISerializable_sub_A0 = 0xED221B32;
 constexpr std::uint32_t ISerializable_sub_C0 = 0xDBE91251;
 constexpr std::uint32_t ISerializable_Counter = 2630817091;
-constexpr std::uint32_t ISerializable_Registry = 2558660817UL;
-constexpr std::uint32_t ISerializable_Registry_Erase = 2541177799UL;
 #pragma endregion
 
 #pragma region JobDispatcher
@@ -169,14 +167,15 @@ constexpr std::uint32_t JobDispatcher_DispatchParallelJob = 4117243690UL;
 #pragma endregion
 
 #pragma region JobHandle
-constexpr std::uint32_t JobHandle_ctor = 2098989227UL;
-constexpr std::uint32_t JobInternalHandle_PoolStorage = 999431901UL;
+constexpr std::uint32_t JobHandle_ctor = 2098989227UL; // job::Counter::Counter
+constexpr std::uint32_t JobHandle_dtor = 1552942997UL; // job::Counter::~Counter
 #pragma endregion
 
 #pragma region JobQueue
-constexpr std::uint32_t JobQueue_ctor_FromParams = 0x82BD14F8;
-constexpr std::uint32_t JobQueue_dtor = 0x5AF4077C;
-constexpr std::uint32_t JobQueue_Capture = 0x41D12C4;
+constexpr std::uint32_t JobQueue_ctor = 2193429752UL; // job::Builder::Builder
+constexpr std::uint32_t JobQueue_dtor = 1525942140UL; // job::Builder::~Builder
+constexpr std::uint32_t JobQueue_Capture = 69014212UL; // job::Builder::ExtractWaitCounter
+constexpr std::uint32_t JobQueue_SyncWait = 2318930076UL; // job::Builder::DispatchFenceExplicitly
 #pragma endregion
 
 #pragma region Memory
@@ -231,6 +230,10 @@ constexpr std::uint32_t ResourceReference_Reset = 0x2308246B;
 constexpr std::uint32_t ResourceToken_Fetch = 0x8C0918CA;
 constexpr std::uint32_t ResourceToken_OnLoaded = 0xEB4B25AB;
 constexpr std::uint32_t ResourceToken_DestructUnk38 = 0xE4551DBE;
+#pragma endregion
+
+#pragma region SerializableMap
+constexpr std::uint32_t SerializableMap = 2558660817UL; // GSerializableMap
 #pragma endregion
 
 #pragma region TTypedClass

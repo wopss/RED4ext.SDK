@@ -95,6 +95,8 @@ struct CClass : rtti::IType
 
     void ClearScriptedData();
 
+    void* GetDefaultObject();
+
     [[deprecated("Use 'ConstructCls()' instead.")]]
     inline void InitCls(void* aMemory) const
     {
@@ -127,7 +129,7 @@ struct CClass : rtti::IType
     HashMap<CName, CClassFunction*> funcsByName; // 78
     HashMap<void*, void*> unkA8;                 // A8
     int64_t unkD8;                               // D8
-    int64_t unkE0;                               // E0
+    void* defaultObject;                         // E0
     HashMap<CName, CProperty*> propsByName;      // E8
     DynArray<CProperty*> unk118;                 // 118 - More entries than 0x28, will contain native props
     DynArray<void*> unk128;                      // 128

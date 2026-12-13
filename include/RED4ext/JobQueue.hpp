@@ -7,12 +7,18 @@
 
 namespace RED4ext
 {
+struct JobInternalHandle;
 struct JobGroup;
+struct JobInstance;
+struct ParallelJobInstance;
 
 namespace JobInternals
 {
-void SetLocalThreadParam(uint8_t aParam);
+void SetLocalThreadParam(uint8_t aIOPriority);
 void SetLocalThreadParam(const JobGroup& aGroup);
+void DispatchJob(const JobInstance& aJob, uint8_t aParam, JobInternalHandle* a3, JobInternalHandle* a4);
+void DispatchParallelJob(const ParallelJobInstance& aJob, uint8_t aParam, JobInternalHandle* a3, JobInternalHandle* a4);
+void* GetDispatcher();
 } // namespace JobInternals
 
 /**
@@ -42,32 +48,20 @@ RED4EXT_ASSERT_OFFSET(JobFamily, name, 0x00);
 RED4EXT_ASSERT_OFFSET(JobFamily, hash, 0x28);
 RED4EXT_ASSERT_OFFSET(JobFamily, unk3C, 0x3C);
 
-struct JobParamSet
-{
-    JobParamSet() noexcept;
-    JobParamSet(const JobParamSet&) = default;
-    JobParamSet(JobParamSet&&) = default;
-    JobParamSet& operator=(const JobParamSet&) = default;
-    JobParamSet& operator=(JobParamSet&&) = default;
-
-    uint8_t unk00; // 00
-    uint8_t unk01; // 01
-    uint8_t unk02; // 02
-};
-RED4EXT_ASSERT_SIZE(JobParamSet, 0x3);
-
 struct JobInternalHandle
 {
-    uint64_t unk00;          // 00
-    uint64_t unk08;          // 08
-    uint64_t unk10;          // 10
-    volatile uint32_t unk18; // 18
-    volatile uint32_t unk1C; // 1C
-    uint8_t unk20;           // 20
-    JobParamSet params;      // 21
+    uint64_t unk00;             // 00
+    uint64_t unk08;             // 08
+    uint64_t unk10;             // 10
+    volatile uint32_t unk18;    // 18
+    volatile uint32_t unk1C;    // 1C
+    uint8_t unk20;              // 20
+    uint8_t ioPriority;         // 21
+    uint8_t unk22[0x28 - 0x22]; // 22
 };
 RED4EXT_ASSERT_SIZE(JobInternalHandle, 0x28);
 RED4EXT_ASSERT_OFFSET(JobInternalHandle, unk1C, 0x1C);
+RED4EXT_ASSERT_OFFSET(JobInternalHandle, ioPriority, 0x21);
 
 /**
  * @brief A handle associated with a job queue or job group.
@@ -116,17 +110,18 @@ struct JobGroup
     JobGroup& operator=(const JobGroup&) = delete;
     JobGroup& operator=(JobGroup&&) = delete;
 
-    uint64_t unk00;     // 00
-    uint64_t unk08;     // 08
-    uint64_t unk10;     // 10
-    uint64_t unk18;     // 18
-    JobHandle* unk20;   // 20 - Its internal params.unk00 is propagated to TLS::jobParam while a job runs
-    uint64_t unk28;     // 28
-    JobParamSet params; // 30
+    uint64_t unk00;             // 00
+    uint64_t unk08;             // 08
+    uint64_t unk10;             // 10
+    uint64_t unk18;             // 18
+    JobHandle* unk20;           // 20
+    uint64_t unk28;             // 28
+    uint8_t priority;           // 30
+    uint8_t unk31[0x38 - 0x37]; // 31
 };
 RED4EXT_ASSERT_SIZE(JobGroup, 0x38);
 RED4EXT_ASSERT_OFFSET(JobGroup, unk20, 0x20);
-RED4EXT_ASSERT_OFFSET(JobGroup, params, 0x30);
+RED4EXT_ASSERT_OFFSET(JobGroup, priority, 0x30);
 
 /**
  * @brief A payload for the job dispatcher.
@@ -140,11 +135,21 @@ struct JobInstance
     template<typename T>
     using HandleFunc = void (*)(TargetPtr<T> aTarget, const JobGroup& aGroup);
 
+    JobInstance()
+        : handler(&NoOpHandler)
+        , target(nullptr)
+        , family(&s_noOpFamily)
+        , unk18(0)
+        , unk1C(0)
+    {
+    }
+
     JobInstance(HandleFunc<void> aHandler, TargetPtr<void> aTarget, JobFamily* aFamily) noexcept
         : handler(aHandler)
         , target(aTarget)
         , family(aFamily)
         , unk18(0)
+        , unk1C(0)
     {
     }
 
@@ -154,13 +159,21 @@ struct JobInstance
         , target(reinterpret_cast<TargetPtr<void>>(aTarget))
         , family(aFamily)
         , unk18(0)
+        , unk1C(0)
     {
     }
+
+    static void NoOpHandler(TargetPtr<void>, const JobGroup&)
+    {
+    }
+
+    static inline JobFamily s_noOpFamily;
 
     HandleFunc<void> handler; // 00 - Called by job dispatcher to execute the job
     TargetPtr<void> target;   // 08 - Job data that is passed to the handler
     JobFamily* family;        // 10
-    uint64_t unk18;           // 18
+    uint32_t unk18;           // 18
+    uint16_t unk1C;           // 1C
 };
 RED4EXT_ASSERT_SIZE(JobInstance, 0x20);
 RED4EXT_ASSERT_OFFSET(JobInstance, handler, 0x00);
@@ -398,10 +411,11 @@ public:
     /**
      * @brief Starts a new queue with a new group.
      *
-     * @param aParams An unknown param that usually has a default value.
+     * @param aPriority Thread job prioriry that usually has a default value.
+     * @param aIOPriority Thread IO prioriry that usually inherits TLS value.
      * @param aUnk An unknown param that's usually null.
      */
-    explicit JobQueue(JobParamSet aParams = {}, uintptr_t aUnk = 0);
+    explicit JobQueue(uint8_t aPriority = 0, uint8_t aIOPriority = 255, uintptr_t aUnk = 0);
 
     JobQueue(const JobQueue&) = delete;
     JobQueue(JobQueue&&) = delete;
@@ -474,8 +488,11 @@ public:
     uintptr_t unk08;    // 08
     JobHandle unk10;    // 10
     JobHandle unk18;    // 18
-    uintptr_t unk20;    // 20
-    JobParamSet params; // 28
+    JobHandle* unk20;   // 20
+    uint8_t priority;   // 28
+    uint8_t ioPriority; // 29
+    uint8_t unk2A;      // 2A
+    uint8_t unk2B;      // 2B
     uint32_t unk2C;     // 2C
     bool captured;      // 30
     uint8_t unk31;      // 31
@@ -488,7 +505,9 @@ private:
 RED4EXT_ASSERT_SIZE(JobQueue, 0x38);
 RED4EXT_ASSERT_OFFSET(JobQueue, unk10, 0x10);
 RED4EXT_ASSERT_OFFSET(JobQueue, unk18, 0x18);
-RED4EXT_ASSERT_OFFSET(JobQueue, params, 0x28);
+RED4EXT_ASSERT_OFFSET(JobQueue, unk20, 0x20);
+RED4EXT_ASSERT_OFFSET(JobQueue, priority, 0x28);
+RED4EXT_ASSERT_OFFSET(JobQueue, ioPriority, 0x29);
 RED4EXT_ASSERT_OFFSET(JobQueue, unk2C, 0x2C);
 } // namespace RED4ext
 
