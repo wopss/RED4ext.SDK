@@ -181,7 +181,8 @@ private:
         void* handler = storage->oomHandler;
         if (!handler)
         {
-            handler = &Vault::Get()->defaultOomHandler;
+            Vault* vault = Vault::Get();
+            handler = &vault->defaultOomHandler;
         }
 
         report(handler, storage->allocatorhandle, storage->allocatorId, aSize, aAlignment);
