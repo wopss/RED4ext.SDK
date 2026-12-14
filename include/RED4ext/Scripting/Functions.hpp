@@ -101,8 +101,7 @@ protected:
 
     static void Construct(CBaseFunction* aMemory, CName aFullName, CName aShortName, Flags aFlags);
 
-    template<typename T>
-    static uint32_t RegisterStaticHandler(NativeFunction<T> aHandler)
+    static uint32_t RegisterStaticHandler(void* aHandler)
     {
         static UniversalRelocPtr<uint32_t> s_handlerCount(Detail::AddressHashes::CBaseFunction_RegisteredHandlerCount);
         static UniversalRelocPtr<void*> s_handlers(Detail::AddressHashes::CBaseFunction_StaticHandlers);
