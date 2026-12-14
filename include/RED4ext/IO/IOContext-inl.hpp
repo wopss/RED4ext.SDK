@@ -11,7 +11,7 @@ RED4EXT_INLINE void RED4ext::IOContext::RequestCancel()
 {
     static UniversalRelocPtr<EIOFlags> flags(Detail::AddressHashes::IOContext_Flags);
 
-    if ((flags & EIOFlags::DisableCancel) != EIOFlags::None || unk88 == -1 || cancelRequested)
+    if (flags & EIOFlags::DisableCancel || unk88 == -1 || cancelRequested)
     {
         return;
     }
