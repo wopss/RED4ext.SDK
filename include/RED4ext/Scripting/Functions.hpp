@@ -42,6 +42,9 @@ RED4EXT_ASSERT_SIZE(IFunction, 0x8);
 template<typename T>
 using NativeFunction = void (*)(IScriptable*, CStackFrame*, T, const rtti::IType*);
 
+template<typename T>
+using ScriptingFunction_t [[deprecated("Use 'NativeFunction' instead.")]] = NativeFunction<T>;
+
 struct CBaseFunction : IFunction
 {
     struct Flags
@@ -103,7 +106,8 @@ protected:
         func(aMemory, aFullName, aShortName, aFlags);
     }
 
-    static uint32_t RegisterStaticHandler(void* aHandler)
+    template<typename T>
+    static uint32_t RegisterStaticHandler(NativeFunction<T> aHandler)
     {
         static UniversalRelocPtr<uint32_t> s_handlerCount(Detail::AddressHashes::CBaseFunction_RegisteredHandlerCount);
         static UniversalRelocPtr<void*> s_handlers(Detail::AddressHashes::CBaseFunction_StaticHandlers);
