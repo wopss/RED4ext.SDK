@@ -14,17 +14,16 @@ and this project adheres to
   target it (#241).
 - Add `IOContext` class (#241).
 - Add `Free()` method to `Memory::Vault` class (#241).
-- Add `UniversalRelocVtbl::ApplyTo()` for replacing the virtual table of an
-  object (#241).
+- Add `ApplyTo()` method to `UniversalRelocVtbl` struct (#241).
 
 ### Changed
 
 - Update RTTI-generated structs and enums for game version 2.51 (#241).
-- Rename `SSwapChainData::backBufferRtvs` to `backBuffers` and change its type
-  to `ComPtr<ID3D12Resource>` (#241).
+- Rename `SSwapChainData::backBufferRtvs` to `backBuffers` (#241).
+- Change type of `SSwapChainData::backBuffers` to `ComPtr<ID3D12Resource>` (#241).
 - Rename `SSwapChainData::backBufferUavs` to `backBufferRtvs` (#241).
-- Rename `ScriptingFunction_t` to `NativeFunction` and change its last
-  parameter to `const rtti::IType*` (#241).
+- Rename `ScriptingFunction_t` to `NativeFunction` (#241).
+- Change `NativeFunction` last parameter to `const rtti::IType*` (#241).
 - Split `CString::length` into the `length` and `storage` bit-fields (#241).
 - Change `ResourceToken::unk38` type to `IOContext*` (#241).
 
