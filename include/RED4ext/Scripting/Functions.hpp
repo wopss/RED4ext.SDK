@@ -99,12 +99,7 @@ struct CBaseFunction : IFunction
 protected:
     static constexpr uint32_t FirstStaticHandlerIndex = 255;
 
-    static void Construct(CBaseFunction* aMemory, CName aFullName, CName aShortName, Flags aFlags)
-    {
-        using func_t = CBaseFunction* (*)(CBaseFunction*, CName, CName, Flags);
-        static UniversalRelocFunc<func_t> func(Detail::AddressHashes::CBaseFunction_ctor);
-        func(aMemory, aFullName, aShortName, aFlags);
-    }
+    static void Construct(CBaseFunction* aMemory, CName aFullName, CName aShortName, Flags aFlags);
 
     template<typename T>
     static uint32_t RegisterStaticHandler(NativeFunction<T> aHandler)

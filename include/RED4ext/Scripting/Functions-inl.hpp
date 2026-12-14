@@ -12,6 +12,13 @@
 #include <RED4ext/Scripting/OpcodeHandlers.hpp>
 #include <RED4ext/Scripting/Stack.hpp>
 
+void RED4ext::CBaseFunction::Construct(CBaseFunction* aMemory, CName aFullName, CName aShortName, Flags aFlags)
+{
+    using func_t = CBaseFunction* (*)(CBaseFunction*, CName, CName, Flags);
+    static UniversalRelocFunc<func_t> func(Detail::AddressHashes::CBaseFunction_ctor);
+    func(aMemory, aFullName, aShortName, aFlags);
+}
+
 RED4EXT_INLINE bool RED4ext::CBaseFunction::SetReturnType(CName aType)
 {
     auto rtti = CRTTISystem::Get();
