@@ -37,7 +37,10 @@ RED4EXT_INLINE HRESULT D3D12MA::Allocator::CreateResource(const ALLOCATION_DESC*
 
     auto allocator = reinterpret_cast<D3D12MA::Allocator*>(this);
     auto pimpl = allocator->m_Pimpl;
-    const CreateResourceParams params{1, pResourceDesc, InitialResourceState, pOptimizedClearValue};
+    const CreateResourceParams params{.variant = 1,
+                                      .resourceDesc = pResourceDesc,
+                                      .initialResourceState = InitialResourceState,
+                                      .optimizedClearValue = pOptimizedClearValue};
 
     return func(pimpl, pAllocDesc, params, ppAllocation, riidResource, ppvResource);
 }
