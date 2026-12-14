@@ -12,7 +12,8 @@
 #include <RED4ext/Scripting/OpcodeHandlers.hpp>
 #include <RED4ext/Scripting/Stack.hpp>
 
-void RED4ext::CBaseFunction::Construct(CBaseFunction* aMemory, CName aFullName, CName aShortName, Flags aFlags)
+RED4EXT_INLINE void RED4ext::CBaseFunction::Construct(CBaseFunction* aMemory, CName aFullName, CName aShortName,
+                                                      Flags aFlags)
 {
     using func_t = CBaseFunction* (*)(CBaseFunction*, CName, CName, Flags);
     static UniversalRelocFunc<func_t> func(Detail::AddressHashes::CBaseFunction_ctor);
