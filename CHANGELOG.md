@@ -12,7 +12,7 @@ and this project adheres to
 
 - Add support for game version 2.51, use `RED4EXT_V1_RUNTIME_VERSION_2_51` to
   target it (#241).
-- Add `IOContext` with `RequestCancel()`, used by `ResourceToken` (#241).
+- Add `IOContext` class (#241).
 - Add `Free()` method to `Memory::Vault` class (#241).
 - Add `UniversalRelocVtbl::ApplyTo()` for replacing the virtual table of an
   object (#241).
