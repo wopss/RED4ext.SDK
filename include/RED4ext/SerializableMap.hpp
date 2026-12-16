@@ -13,8 +13,7 @@ struct SerializableMap
     {
         if (enabled && !aObject.Expired())
         {
-            std::unique_lock writeLock(lock);
-
+            std::unique_lock _(lock);
             map.InsertOrAssign(aID, aObject);
         }
     }
