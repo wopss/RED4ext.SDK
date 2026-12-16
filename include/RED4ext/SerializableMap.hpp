@@ -32,7 +32,6 @@ struct SerializableMap
         std::shared_lock readLock(lock);
 
         const auto it = map.Get(aID);
-
         if (!it)
         {
             return false;
