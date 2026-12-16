@@ -22,8 +22,7 @@ struct SerializableMap
     {
         if (enabled)
         {
-            std::unique_lock writeLock(lock);
-
+            std::unique_lock _(lock);
             map.Remove(aID);
         }
     }
