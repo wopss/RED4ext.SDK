@@ -403,19 +403,20 @@ struct CRTTIScriptReferenceType : rtti::IType
     // No need for a destructor as it doesn't do anything
     static CRTTIScriptReferenceType* New(void* aMemory, rtti::IType* aInnerType = nullptr)
     {
-        auto instance = static_cast<CRTTIScriptReferenceType*>(instance);
-        Detail::SetVtbl<Detail::AddressHashes::CRTTIScriptReferenceType_vtbl>(type);
-        type->unk8 = nullptr;
-        type->innerType = aInnerType;
-        type->unk18 = nullptr;
-        type->name = 0ull;
+        auto instance = static_cast<CRTTIScriptReferenceType*>(aMemory);
+        Detail::SetVtbl<Detail::AddressHashes::CRTTIScriptReferenceType_vtbl>(instance);
+
+        instance->unk8 = nullptr;
+        instance->innerType = aInnerType;
+        instance->unk18 = nullptr;
+        instance->name = 0ull;
 
         if (aInnerType)
         {
-            type->name = ComputeName(aInnerType->GetName());
+            instance->name = ComputeName(aInnerType->GetName());
         }
 
-        return type;
+        return instance;
     }
 
     template<class T>
