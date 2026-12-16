@@ -10,7 +10,8 @@ struct AddressRange
 {
     [[nodiscard]] bool Contains(const void* aAddress) const noexcept
     {
-        return reinterpret_cast<uintptr_t>(aAddress) - begin < end - begin;
+        const auto address = reinterpret_cast<uintptr_t>(aAddress);
+        return address >= begin && address < end;
     }
 
     uintptr_t begin; // 00
