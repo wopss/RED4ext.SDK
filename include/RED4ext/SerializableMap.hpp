@@ -45,7 +45,7 @@ struct SerializableMap
 
     void Collect(DynArray<WeakHandle<ISerializable>>& aOut)
     {
-        std::shared_lock readLock(lock);
+        std::shared_lock _(lock);
 
         aOut.Reserve(map.size);
 
