@@ -14,7 +14,8 @@ and this project adheres to
   target it (#241).
 - Add `IOContext` class (#241).
 - Add `Free()` method to `Memory::Vault` class (#241).
-- Add `ApplyTo()` method to `UniversalRelocVtbl` struct (#241).
+- Add `StaticFunctionHandlers` class (#241).
+- Add `Detail::SetVtbl()` function (#241).
 
 ### Changed
 
@@ -25,7 +26,8 @@ and this project adheres to
 - Rename `ScriptingFunction_t` to `NativeFunction` (#241).
 - Change `NativeFunction` last parameter to `const rtti::IType*` (#241).
 - Split `CString::length` into the `length` and `storage` bit-fields (#241).
-- Change `ResourceToken::unk38` type to `IOContext*` (#241).
+- Rename `ResourceToken::unk38` to `ioContext` (#241).
+- Change type of `ResourceToken::ioContext` to `SharedPtr<IOContext>` (#241).
 
 ## [1.1.0] - 2026-12-09
 

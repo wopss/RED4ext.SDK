@@ -7,6 +7,7 @@
 #include <RED4ext/InstanceType.hpp>
 #include <RED4ext/Memory/Allocators.hpp>
 #include <RED4ext/Scripting/Script.hpp>
+#include <RED4ext/Scripting/StaticFunctionHandlers.hpp>
 
 namespace RED4ext
 {
@@ -97,23 +98,7 @@ struct CBaseFunction : IFunction
     CBaseFunction* unkE8;           // E8 - Redirect target used by the script call path when set
 
 protected:
-    static constexpr uint32_t FirstStaticHandlerIndex = 255;
-
     static void Construct(CBaseFunction* aMemory, CName aFullName, CName aShortName, Flags aFlags);
-
-    static uint32_t RegisterStaticHandler(void* aHandler)
-    {
-        static UniversalRelocPtr<uint32_t> s_handlerCount(Detail::AddressHashes::CBaseFunction_RegisteredHandlerCount);
-        static UniversalRelocPtr<void*> s_handlers(Detail::AddressHashes::CBaseFunction_StaticHandlers);
-
-        auto& handlerCount = *s_handlerCount.GetAddr();
-        auto handlers = s_handlers.GetAddr();
-
-        const auto regIndex = FirstStaticHandlerIndex + handlerCount++;
-        handlers[regIndex] = aHandler;
-
-        return regIndex;
-    }
 
 private:
     using Handler_t = void (*)(void*, RED4ext::CStackFrame&, void*, rtti::IType*);
@@ -142,8 +127,8 @@ struct CGlobalFunction : CBaseFunction
             Construct(memory, fullName, shortName, {.isNative = true, .isStatic = true});
 
             static UniversalRelocVtbl vtbl(Detail::AddressHashes::CGlobalFunction_vtbl);
-            vtbl.ApplyTo(memory);
-            memory->regIndex = RegisterStaticHandler(reinterpret_cast<void*>(aFunc));
+            Detail::SetVtbl(memory, vtbl);
+            memory->regIndex = StaticFunctionHandlers::Register(reinterpret_cast<void*>(aFunc));
         }
 
         return memory;
@@ -201,8 +186,8 @@ struct CClassStaticFunction : CClassFunction
             memory->parent = aParent;
 
             static UniversalRelocVtbl vtbl(Detail::AddressHashes::CClassStaticFunction_vtbl);
-            vtbl.ApplyTo(memory);
-            memory->regIndex = RegisterStaticHandler(reinterpret_cast<void*>(aFunc));
+            Detail::SetVtbl(memory, vtbl);
+            memory->regIndex = StaticFunctionHandlers::Register(reinterpret_cast<void*>(aFunc));
         }
 
         return memory;

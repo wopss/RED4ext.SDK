@@ -406,10 +406,10 @@ struct CRTTIScriptReferenceType : rtti::IType
         static UniversalRelocVtbl vtbl(Detail::AddressHashes::CRTTIScriptReferenceType_vtbl);
 
         auto type = static_cast<CRTTIScriptReferenceType*>(aMemory);
-        vtbl.ApplyTo(type);
+        Detail::SetVtbl(type, vtbl);
         type->unk8 = nullptr;
         type->innerType = aInnerType;
-        type->unk18 = 0;
+        type->unk18 = nullptr;
         type->name = 0ull;
 
         if (aInnerType)
@@ -423,7 +423,7 @@ struct CRTTIScriptReferenceType : rtti::IType
     template<class T>
     void Set(rtti::IType* aBaseType, const T* aValue)
     {
-        unk18 = reinterpret_cast<int64_t>(aValue);
+        unk18 = const_cast<T*>(aValue);
         innerType = aBaseType;
 
         if (!aBaseType)
@@ -447,7 +447,7 @@ struct CRTTIScriptReferenceType : rtti::IType
     }
 
     rtti::IType* innerType; // 10
-    int64_t unk18;          // 18
+    void* unk18;            // 18
     CName name;             // 20
 };
 RED4EXT_ASSERT_SIZE(CRTTIScriptReferenceType, 0x28);
