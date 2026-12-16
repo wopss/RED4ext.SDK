@@ -29,6 +29,11 @@ and this project adheres to
 - Rename `ResourceToken::unk38` to `ioContext` (#241).
 - Change type of `ResourceToken::ioContext` to `SharedPtr<IOContext>` (#241).
 
+### Fixed
+
+- Fix `D3D12MA::Allocator::CreateResource` passing a parameter struct smaller
+  than the one the game reads (#248).
+
 ## [1.1.0] - 2026-12-09
 
 ### Added

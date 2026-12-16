@@ -28,7 +28,10 @@ RED4EXT_INLINE HRESULT D3D12MA::Allocator::CreateResource(const ALLOCATION_DESC*
         const D3D12_RESOURCE_DESC* resourceDesc;
         D3D12_RESOURCE_STATES initialResourceState;
         const D3D12_CLEAR_VALUE* optimizedClearValue;
+        uint32_t numCastableFormats;
+        const DXGI_FORMAT* castableFormats;
     };
+    static_assert(sizeof(CreateResourceParams) == 0x30);
 
     using func_t =
         HRESULT (*)(void*, const ALLOCATION_DESC*, const CreateResourceParams&, Allocation**, REFIID, void**);
