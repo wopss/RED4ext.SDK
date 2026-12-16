@@ -29,7 +29,7 @@ struct SerializableMap
 
     bool Find(uint64_t aID, WeakHandle<ISerializable>& aOut)
     {
-        std::shared_lock readLock(lock);
+        std::shared_lock _(lock);
 
         const auto it = map.Get(aID);
         if (!it)
