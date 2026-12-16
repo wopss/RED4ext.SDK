@@ -45,8 +45,7 @@ RED4EXT_INLINE RED4ext::CStack::CStack(void* aContext, CStackType* aArgs, uint32
     , argsCount(aArgsCount)
     , result(aResult)
 {
-    static UniversalRelocVtbl vtbl(Detail::AddressHashes::CStack_vtbl);
-    Detail::SetVtbl(this, vtbl);
+    Detail::SetVtbl<Detail::AddressHashes::CStack_vtbl>(this);
 }
 
 RED4EXT_INLINE RED4ext::CStackFrame::CStackFrame(IScriptable* aContext, char* aCode, void* aUnk)

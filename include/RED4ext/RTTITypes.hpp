@@ -403,10 +403,8 @@ struct CRTTIScriptReferenceType : rtti::IType
     // No need for a destructor as it doesn't do anything
     static CRTTIScriptReferenceType* New(void* aMemory, rtti::IType* aInnerType = nullptr)
     {
-        static UniversalRelocVtbl vtbl(Detail::AddressHashes::CRTTIScriptReferenceType_vtbl);
-
         auto type = static_cast<CRTTIScriptReferenceType*>(aMemory);
-        Detail::SetVtbl(type, vtbl);
+        Detail::SetVtbl<Detail::AddressHashes::CRTTIScriptReferenceType_vtbl>(type);
         type->unk8 = nullptr;
         type->innerType = aInnerType;
         type->unk18 = nullptr;
@@ -421,9 +419,9 @@ struct CRTTIScriptReferenceType : rtti::IType
     }
 
     template<class T>
-    void Set(rtti::IType* aBaseType, const T* aValue)
+    void Set(rtti::IType* aBaseType, T* aValue)
     {
-        unk18 = const_cast<T*>(aValue);
+        unk18 = aValue;
         innerType = aBaseType;
 
         if (!aBaseType)

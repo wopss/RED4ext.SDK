@@ -8,10 +8,7 @@
 namespace RED4ext::Detail::AddressHashes
 {
 #pragma region CBaseFunction
-constexpr std::uint32_t CBaseFunction_MemberHandlers = 0x5A7D28A9;
-constexpr std::uint32_t CBaseFunction_StaticHandlers = 0x39532858;
 constexpr std::uint32_t CBaseFunction_ctor = 3595897725UL;
-constexpr std::uint32_t CBaseFunction_RegisteredHandlerCount = 4107604748UL;
 constexpr std::uint32_t CBaseFunction_ExecuteScripted = 0xE1F920D6;
 constexpr std::uint32_t CBaseFunction_ExecuteNative = 0xE1321AEB;
 constexpr std::uint32_t CBaseFunction_InternalExecute = 0x1817231D;
@@ -97,6 +94,12 @@ constexpr std::uint32_t CRTTIScriptReferenceType_vtbl = 3894676671UL;
 
 #pragma region CRTTISystem
 constexpr std::uint32_t CRTTISystem_Get = 0x4A610F64;
+#pragma endregion
+
+#pragma region CScriptNativeFunctionMap
+constexpr std::uint32_t CScriptNativeFunctionMap_NativeFunctions = 0x5A7D28A9; // CScriptNativeFunctionMap::s_nativeFunctions
+constexpr std::uint32_t CScriptNativeFunctionMap_NativeGlobals = 0x39532858; // CScriptNativeFunctionMap::s_nativeGlobals
+constexpr std::uint32_t CScriptNativeFunctionMap_NextFunctionIndex = 4107604748UL; // CScriptNativeFunctionMap::s_nextFunctionIndex
 #pragma endregion
 
 #pragma region CStack

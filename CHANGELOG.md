@@ -14,7 +14,7 @@ and this project adheres to
   target it (#241).
 - Add `IOContext` class (#241).
 - Add `Free()` method to `Memory::Vault` class (#241).
-- Add `StaticFunctionHandlers` class (#241).
+- Add `CScriptNativeFunctionMap` class (#241).
 - Add `Detail::SetVtbl()` function (#241).
 
 ### Changed

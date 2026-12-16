@@ -183,13 +183,15 @@ private:
 namespace Detail
 {
 /**
- * @brief Replace the virtual table pointer of an object.
+ * @brief Replace the virtual table pointer of an object with the native one.
+ * @tparam Hash The address hash of the virtual table.
  * @param aInstance The object.
- * @param aVtbl The virtual table.
  */
-inline void SetVtbl(void* aInstance, const UniversalRelocVtbl& aVtbl)
+template<uint32_t Hash>
+inline void SetVtbl(void* aInstance)
 {
-    *static_cast<uintptr_t**>(aInstance) = aVtbl;
+    static const UniversalRelocVtbl vtbl(Hash);
+    *static_cast<uintptr_t**>(aInstance) = vtbl;
 }
 } // namespace Detail
 

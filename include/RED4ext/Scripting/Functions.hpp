@@ -6,8 +6,8 @@
 #include <RED4ext/HashMap.hpp>
 #include <RED4ext/InstanceType.hpp>
 #include <RED4ext/Memory/Allocators.hpp>
+#include <RED4ext/Scripting/CScriptNativeFunctionMap.hpp>
 #include <RED4ext/Scripting/Script.hpp>
-#include <RED4ext/Scripting/StaticFunctionHandlers.hpp>
 
 namespace RED4ext
 {
@@ -126,9 +126,8 @@ struct CGlobalFunction : CBaseFunction
 
             Construct(memory, fullName, shortName, {.isNative = true, .isStatic = true});
 
-            static UniversalRelocVtbl vtbl(Detail::AddressHashes::CGlobalFunction_vtbl);
-            Detail::SetVtbl(memory, vtbl);
-            memory->regIndex = StaticFunctionHandlers::Register(reinterpret_cast<void*>(aFunc));
+            Detail::SetVtbl<Detail::AddressHashes::CGlobalFunction_vtbl>(memory);
+            memory->regIndex = CScriptNativeFunctionMap::RegisterGlobal(reinterpret_cast<void*>(aFunc));
         }
 
         return memory;
@@ -185,9 +184,8 @@ struct CClassStaticFunction : CClassFunction
             Construct(memory, fullName, shortName, aFlags);
             memory->parent = aParent;
 
-            static UniversalRelocVtbl vtbl(Detail::AddressHashes::CClassStaticFunction_vtbl);
-            Detail::SetVtbl(memory, vtbl);
-            memory->regIndex = StaticFunctionHandlers::Register(reinterpret_cast<void*>(aFunc));
+            Detail::SetVtbl<Detail::AddressHashes::CClassStaticFunction_vtbl>(memory);
+            memory->regIndex = CScriptNativeFunctionMap::RegisterGlobal(reinterpret_cast<void*>(aFunc));
         }
 
         return memory;
