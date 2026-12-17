@@ -79,7 +79,7 @@ RED4EXT_INLINE void RED4ext::CClass::Destruct(void* aMemory) const
 RED4EXT_INLINE bool RED4ext::CClass::Serialize(BaseStream* aStream, void* aInstance, int64_t a3) const
 {
     using func_t = bool (*)(const CClass*, BaseStream*, void*, int64_t);
-    static UniversalRelocFunc<func_t> func(Detail::AddressHashes::CClass_Unserialize);
+    static UniversalRelocFunc<func_t> func(Detail::AddressHashes::CClass_Serialize);
     return func(this, aStream, aInstance, a3);
 }
 
