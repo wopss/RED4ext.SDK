@@ -29,7 +29,7 @@ constexpr std::uint32_t CBitfield_FromString = 0xA09B15A8;
 #pragma endregion
 
 #pragma region CClass
-constexpr std::uint32_t CClass_Unserialize = 0xE4AA0CAD;
+constexpr std::uint32_t CClass_Serialize = 1523980295UL;
 constexpr std::uint32_t CClass_ToString = 409015031UL;
 constexpr std::uint32_t CClass_sub_80 = 1331238987UL;
 constexpr std::uint32_t CClass_sub_88 = 2212305137UL;
