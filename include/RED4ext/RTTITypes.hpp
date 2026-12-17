@@ -222,18 +222,18 @@ struct CEnum : rtti::IType
 
     CEnum(CName aName, int8_t aActualSize, Flags aFlags = {});
 
-    CName GetName() const final;                                                    // 08
-    uint32_t GetSize() const final;                                                 // 10
-    uint32_t GetAlignment() const final;                                            // 18
-    rtti::ERTTIType GetType() const final;                                          // 20
-    CName GetComputedName() const final;                                            // 30
-    void Construct(void* aMemory) const final;                                      // 38
-    void Destruct(void* aMemory) const final;                                       // 40
-    const bool IsEqual(const void* aLhs, const void* aRhs, uint32_t a3 = 0) final;  // 48
-    void Assign(void* aLhs, const void* aRhs) const final;                          // 50
-    bool Unserialize(BaseStream* aStream, void* aInstance, int64_t a3) const final; // 60
-    bool ToString(const void* aInstance, CString& aOut) const final;                // 68
-    bool FromString(void* aInstance, const CString& aString) const final;           // 70
+    CName GetName() const final;                                                   // 08
+    uint32_t GetSize() const final;                                                // 10
+    uint32_t GetAlignment() const final;                                           // 18
+    rtti::ERTTIType GetType() const final;                                         // 20
+    CName GetComputedName() const final;                                           // 30
+    void Construct(void* aMemory) const final;                                     // 38
+    void Destruct(void* aMemory) const final;                                      // 40
+    const bool IsEqual(const void* aLhs, const void* aRhs, uint32_t a3 = 0) final; // 48
+    void Assign(void* aLhs, const void* aRhs) const final;                         // 50
+    bool Serialize(BaseStream* aStream, void* aInstance, int64_t a3) const final;  // 60
+    bool ToString(const void* aInstance, CString& aOut) const final;               // 68
+    bool FromString(void* aInstance, const CString& aString) const final;          // 70
 
     CName name;                       // 10
     CName computedName;               // 18
@@ -265,18 +265,18 @@ struct CBitfield : rtti::IType
 
     CBitfield(CName aName, int8_t aActualSize, Flags aFlags = {});
 
-    CName GetName() const final;                                                    // 08
-    uint32_t GetSize() const final;                                                 // 10
-    uint32_t GetAlignment() const final;                                            // 18
-    rtti::ERTTIType GetType() const final;                                          // 20
-    CName GetComputedName() const final;                                            // 30
-    void Construct(void* aMemory) const final;                                      // 38
-    void Destruct(void* aMemory) const final;                                       // 40
-    const bool IsEqual(const void* aLhs, const void* aRhs, uint32_t a3 = 0) final;  // 48
-    void Assign(void* aLhs, const void* aRhs) const final;                          // 50
-    bool Unserialize(BaseStream* aStream, void* aInstance, int64_t a3) const final; // 60
-    bool ToString(const void* aInstance, CString& aOut) const final;                // 68
-    bool FromString(void* aInstance, const CString& aString) const final;           // 70
+    CName GetName() const final;                                                   // 08
+    uint32_t GetSize() const final;                                                // 10
+    uint32_t GetAlignment() const final;                                           // 18
+    rtti::ERTTIType GetType() const final;                                         // 20
+    CName GetComputedName() const final;                                           // 30
+    void Construct(void* aMemory) const final;                                     // 38
+    void Destruct(void* aMemory) const final;                                      // 40
+    const bool IsEqual(const void* aLhs, const void* aRhs, uint32_t a3 = 0) final; // 48
+    void Assign(void* aLhs, const void* aRhs) const final;                         // 50
+    bool Serialize(BaseStream* aStream, void* aInstance, int64_t a3) const final;  // 60
+    bool ToString(const void* aInstance, CString& aOut) const final;               // 68
+    bool FromString(void* aInstance, const CString& aString) const final;          // 70
 
     CName name;         // 10
     CName computedName; // 18
