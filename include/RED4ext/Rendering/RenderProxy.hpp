@@ -67,9 +67,9 @@ struct CRenderProxy_Mesh : CRenderProxy
 {
     uint8_t unkB8[0xd8 - 0xb8];  // B8
     CRenderMesh* renderMesh;     // D8
-    uint8_t unkE0[0x1c0 - 0xe0]; // E0
+    uint8_t unkE0[0x1e0 - 0xe0]; // E0
 };
-RED4EXT_ASSERT_SIZE(CRenderProxy_Mesh, 0x1c0);
+RED4EXT_ASSERT_SIZE(CRenderProxy_Mesh, 0x1e0);
 RED4EXT_ASSERT_OFFSET(CRenderProxy_Mesh, renderMesh, 0xD8);
 
 struct CRenderProxyHandle

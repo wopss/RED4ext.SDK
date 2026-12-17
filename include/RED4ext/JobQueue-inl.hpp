@@ -14,10 +14,42 @@
 #include <RED4ext/Relocation.hpp>
 #include <RED4ext/TLS.hpp>
 
-RED4EXT_INLINE void RED4ext::JobInternals::SetLocalThreadParam(uint8_t aParam)
+RED4EXT_INLINE void RED4ext::JobInternals::SetLocalThreadParam(uint8_t aIOPriority)
 {
     auto tls = TLS::Get();
-    tls->jobParam = aParam;
+    tls->ioPriority = aIOPriority;
+}
+
+RED4EXT_INLINE void RED4ext::JobInternals::SetLocalThreadParam(const JobGroup& aGroup)
+{
+    if (aGroup.unk20)
+    {
+        SetLocalThreadParam(aGroup.unk20->internal->ioPriority);
+    }
+}
+
+RED4EXT_INLINE void RED4ext::JobInternals::DispatchJob(const JobInstance& aJob, uint8_t aParam, JobInternalHandle* a3,
+                                                       JobInternalHandle* a4)
+{
+    using func_t = uint32_t (*)(void*, const JobInstance&, uint8_t, JobInternalHandle*, JobInternalHandle*);
+    static UniversalRelocFunc<func_t> func(Detail::AddressHashes::JobDispatcher_DispatchJob);
+
+    func(GetDispatcher(), aJob, aParam, a3, a4);
+}
+
+RED4EXT_INLINE void RED4ext::JobInternals::DispatchParallelJob(const ParallelJobInstance& aJob, uint8_t aParam,
+                                                               JobInternalHandle* a3, JobInternalHandle* a4)
+{
+    using func_t = uint32_t (*)(void*, const ParallelJobInstance&, uint8_t, JobInternalHandle*, JobInternalHandle*);
+    static UniversalRelocFunc<func_t> func(Detail::AddressHashes::JobDispatcher_DispatchParallelJob);
+
+    func(GetDispatcher(), aJob, aParam, a3, a4);
+}
+
+RED4EXT_INLINE void* RED4ext::JobInternals::GetDispatcher()
+{
+    static UniversalRelocPtr<void*> dispatcher(Detail::AddressHashes::JobDispatcher);
+    return dispatcher;
 }
 
 RED4EXT_INLINE RED4ext::JobFamily::JobFamily(const char* aName) noexcept
@@ -37,14 +69,8 @@ RED4EXT_INLINE RED4ext::JobFamily::JobFamily(const char* aName) noexcept
 {
 }
 
-RED4EXT_INLINE RED4ext::JobParamSet::JobParamSet() noexcept
-    : unk00(0)
-    , unk01(0)
-    , unk02(255)
-{
-}
-
 RED4EXT_INLINE RED4ext::JobHandle::JobHandle(uintptr_t aUnk)
+    : internal(nullptr)
 {
     AcquireInternalHandle(aUnk);
 }
@@ -88,18 +114,26 @@ RED4EXT_INLINE RED4ext::JobHandle::~JobHandle()
 
 RED4EXT_INLINE void RED4ext::JobHandle::Join(const JobHandle& aOther)
 {
-    using func_t = void (*)(JobHandle*, const JobHandle&);
-    static UniversalRelocFunc<func_t> func(Detail::AddressHashes::JobHandle_Join);
+    if (!aOther.internal || !aOther.internal->unk18)
+    {
+        return;
+    }
 
-    func(this, aOther);
+    JobInstance job;
+    job.unk1C = 1;
+
+    JobInternals::DispatchJob(job, 3, aOther.internal, internal);
 }
 
 RED4EXT_INLINE void RED4ext::JobHandle::AcquireInternalHandle(uintptr_t aUnk)
 {
-    using func_t = JobInternalHandle* (*)(void*, uintptr_t);
-    static UniversalRelocFunc<func_t> func(Detail::AddressHashes::JobInternalHandle_Acquire);
+    if (!internal)
+    {
+        using func_t = JobHandle* (*)(JobHandle*, uintptr_t);
+        static UniversalRelocFunc<func_t> func(Detail::AddressHashes::JobHandle_ctor);
 
-    internal = func(nullptr, aUnk);
+        func(this, aUnk);
+    }
 }
 
 RED4EXT_INLINE void RED4ext::JobHandle::CopyInternalHandle(const JobHandle& aOther)
@@ -126,19 +160,17 @@ RED4EXT_INLINE void RED4ext::JobHandle::ReleaseInternalHandle()
 }
 
 RED4EXT_INLINE RED4ext::JobQueue::JobQueue(const JobGroup& aGroup)
+    : JobQueue(aGroup.priority, aGroup.unk20->internal->ioPriority, aGroup.unk20->internal->unk10)
 {
-    using func_t = JobQueue* (*)(JobQueue*, const JobGroup&);
-    static UniversalRelocFunc<func_t> func(Detail::AddressHashes::JobQueue_ctor_FromGroup);
-
-    func(this, aGroup);
+    unk20 = aGroup.unk20;
 }
 
-RED4EXT_INLINE RED4ext::JobQueue::JobQueue(JobParamSet aParams, uintptr_t aUnk)
+RED4EXT_INLINE RED4ext::JobQueue::JobQueue(uint8_t aPriority, uint8_t aIOPriority, uintptr_t aUnk)
 {
     using func_t = JobQueue* (*)(JobQueue*, uint8_t, uint8_t, uint64_t);
-    static UniversalRelocFunc<func_t> func(Detail::AddressHashes::JobQueue_ctor_FromParams);
+    static UniversalRelocFunc<func_t> func(Detail::AddressHashes::JobQueue_ctor);
 
-    func(this, aParams.unk00, aParams.unk01, aUnk);
+    func(this, aPriority, aIOPriority, aUnk);
 }
 
 RED4EXT_INLINE RED4ext::JobQueue::~JobQueue()
@@ -167,19 +199,12 @@ RED4EXT_INLINE void RED4ext::JobQueue::Wait(const JobHandle& aJob)
 
 RED4EXT_INLINE void RED4ext::JobQueue::DispatchJob(const JobInstance& aJob)
 {
-    using func_t = uint32_t (*)(void*, const JobInstance&, uint8_t, JobInternalHandle*, JobInternalHandle*);
-    static UniversalRelocFunc<func_t> func(Detail::AddressHashes::JobDispatcher_DispatchJob);
-    static UniversalRelocPtr<void*> dispatcher(Detail::AddressHashes::JobDispatcher);
-
-    func(dispatcher, aJob, params.unk00, unk10.internal, unk18.internal);
+    JobInternals::DispatchJob(aJob, priority, unk10.internal, unk18.internal);
 }
 
 RED4EXT_INLINE void RED4ext::JobQueue::DispatchJob(const ParallelJobInstance& aJob)
 {
-    using func_t = void (*)(void*, const ParallelJobInstance&, uint8_t, JobInternalHandle*, JobInternalHandle*);
-    static UniversalRelocFunc<func_t> func(Detail::AddressHashes::JobDispatcher_DispatchParallelJob);
-
-    func(nullptr, aJob, params.unk00, unk10.internal, unk18.internal);
+    JobInternals::DispatchParallelJob(aJob, priority, unk10.internal, unk18.internal);
 }
 
 RED4EXT_INLINE void RED4ext::JobQueue::SyncWait()

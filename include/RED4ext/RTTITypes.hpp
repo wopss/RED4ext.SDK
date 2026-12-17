@@ -1,8 +1,10 @@
 #pragma once
 
+#include <string>
 #include <type_traits>
 
 #include <RED4ext/CName.hpp>
+#include <RED4ext/CNamePool.hpp>
 #include <RED4ext/CString.hpp>
 #include <RED4ext/Callback.hpp>
 #include <RED4ext/Containers/DynArray.hpp>
@@ -63,7 +65,7 @@ struct CClass : rtti::IType
     CName GetComputedName() const final;                                              // 30
     void Construct(void* aMemory) const final;                                        // 38
     void Destruct(void* aMemory) const final;                                         // 40
-    bool Unserialize(BaseStream* aStream, void* aInstance, int64_t a3) const final;   // 60
+    bool Serialize(BaseStream* aStream, void* aInstance, int64_t a3) const final;     // 60
     bool ToString(const void* aInstance, CString& aOut) const final;                  // 68
     bool sub_80(int64_t a1, void* aInstance) final;                                   // 80
     bool sub_88(int64_t a1, void* aInstance) final;                                   // 88
@@ -92,6 +94,8 @@ struct CClass : rtti::IType
     void RegisterFunction(CClassFunction* aFunc);
 
     void ClearScriptedData();
+
+    void* GetDefaultObject();
 
     [[deprecated("Use 'ConstructCls()' instead.")]]
     inline void InitCls(void* aMemory) const
@@ -125,7 +129,7 @@ struct CClass : rtti::IType
     HashMap<CName, CClassFunction*> funcsByName; // 78
     HashMap<void*, void*> unkA8;                 // A8
     int64_t unkD8;                               // D8
-    int64_t unkE0;                               // E0
+    void* defaultObject;                         // E0
     HashMap<CName, CProperty*> propsByName;      // E8
     DynArray<CProperty*> unk118;                 // 118 - More entries than 0x28, will contain native props
     DynArray<void*> unk128;                      // 128
@@ -218,18 +222,18 @@ struct CEnum : rtti::IType
 
     CEnum(CName aName, int8_t aActualSize, Flags aFlags = {});
 
-    CName GetName() const final;                                                    // 08
-    uint32_t GetSize() const final;                                                 // 10
-    uint32_t GetAlignment() const final;                                            // 18
-    rtti::ERTTIType GetType() const final;                                          // 20
-    CName GetComputedName() const final;                                            // 30
-    void Construct(void* aMemory) const final;                                      // 38
-    void Destruct(void* aMemory) const final;                                       // 40
-    const bool IsEqual(const void* aLhs, const void* aRhs, uint32_t a3 = 0) final;  // 48
-    void Assign(void* aLhs, const void* aRhs) const final;                          // 50
-    bool Unserialize(BaseStream* aStream, void* aInstance, int64_t a3) const final; // 60
-    bool ToString(const void* aInstance, CString& aOut) const final;                // 68
-    bool FromString(void* aInstance, const CString& aString) const final;           // 70
+    CName GetName() const final;                                                   // 08
+    uint32_t GetSize() const final;                                                // 10
+    uint32_t GetAlignment() const final;                                           // 18
+    rtti::ERTTIType GetType() const final;                                         // 20
+    CName GetComputedName() const final;                                           // 30
+    void Construct(void* aMemory) const final;                                     // 38
+    void Destruct(void* aMemory) const final;                                      // 40
+    const bool IsEqual(const void* aLhs, const void* aRhs, uint32_t a3 = 0) final; // 48
+    void Assign(void* aLhs, const void* aRhs) const final;                         // 50
+    bool Serialize(BaseStream* aStream, void* aInstance, int64_t a3) const final;  // 60
+    bool ToString(const void* aInstance, CString& aOut) const final;               // 68
+    bool FromString(void* aInstance, const CString& aString) const final;          // 70
 
     CName name;                       // 10
     CName computedName;               // 18
@@ -261,18 +265,18 @@ struct CBitfield : rtti::IType
 
     CBitfield(CName aName, int8_t aActualSize, Flags aFlags = {});
 
-    CName GetName() const final;                                                    // 08
-    uint32_t GetSize() const final;                                                 // 10
-    uint32_t GetAlignment() const final;                                            // 18
-    rtti::ERTTIType GetType() const final;                                          // 20
-    CName GetComputedName() const final;                                            // 30
-    void Construct(void* aMemory) const final;                                      // 38
-    void Destruct(void* aMemory) const final;                                       // 40
-    const bool IsEqual(const void* aLhs, const void* aRhs, uint32_t a3 = 0) final;  // 48
-    void Assign(void* aLhs, const void* aRhs) const final;                          // 50
-    bool Unserialize(BaseStream* aStream, void* aInstance, int64_t a3) const final; // 60
-    bool ToString(const void* aInstance, CString& aOut) const final;                // 68
-    bool FromString(void* aInstance, const CString& aString) const final;           // 70
+    CName GetName() const final;                                                   // 08
+    uint32_t GetSize() const final;                                                // 10
+    uint32_t GetAlignment() const final;                                           // 18
+    rtti::ERTTIType GetType() const final;                                         // 20
+    CName GetComputedName() const final;                                           // 30
+    void Construct(void* aMemory) const final;                                     // 38
+    void Destruct(void* aMemory) const final;                                      // 40
+    const bool IsEqual(const void* aLhs, const void* aRhs, uint32_t a3 = 0) final; // 48
+    void Assign(void* aLhs, const void* aRhs) const final;                         // 50
+    bool Serialize(BaseStream* aStream, void* aInstance, int64_t a3) const final;  // 60
+    bool ToString(const void* aInstance, CString& aOut) const final;               // 68
+    bool FromString(void* aInstance, const CString& aString) const final;          // 70
 
     CName name;         // 10
     CName computedName; // 18
@@ -397,25 +401,52 @@ RED4EXT_ASSERT_OFFSET(CRTTIPointerType, unk20, 0x20);
 struct CRTTIScriptReferenceType : rtti::IType
 {
     // No need for a destructor as it doesn't do anything
-    static CRTTIScriptReferenceType* New(void* aMemory, void* aUnknownArg = nullptr)
+    static CRTTIScriptReferenceType* New(void* aMemory, rtti::IType* aInnerType = nullptr)
     {
-        using func_t = void (*)(void*, void*);
-        static UniversalRelocFunc<func_t> func(Detail::AddressHashes::CRTTIScriptReferenceType_ctor);
-        func(aMemory, aUnknownArg);
+        auto instance = static_cast<CRTTIScriptReferenceType*>(aMemory);
+        Detail::SetVtbl<Detail::AddressHashes::CRTTIScriptReferenceType_vtbl>(instance);
 
-        return (CRTTIScriptReferenceType*)aMemory;
+        instance->unk8 = nullptr;
+        instance->innerType = aInnerType;
+        instance->unk18 = nullptr;
+        instance->name = 0ull;
+
+        if (aInnerType)
+        {
+            instance->name = ComputeName(aInnerType->GetName());
+        }
+
+        return instance;
     }
 
     template<class T>
-    void Set(rtti::IType* aBaseType, const T* aValue)
+    void Set(rtti::IType* aBaseType, T* aValue)
     {
-        using func_t = void (*)(CRTTIScriptReferenceType*, rtti::IType*, const T*);
-        static UniversalRelocFunc<func_t> func(Detail::AddressHashes::CRTTIScriptReferenceType_Set);
-        func(this, aBaseType, aValue);
+        unk18 = aValue;
+        innerType = aBaseType;
+
+        if (!aBaseType)
+        {
+            return;
+        }
+
+        name = aBaseType->GetComputedName();
+        if (name.IsNone())
+        {
+            name = ComputeName(aBaseType->GetName());
+        }
+    }
+
+    static CName ComputeName(CName aInnerName)
+    {
+        std::string name("script_ref:");
+        name += aInnerName.ToString();
+
+        return CNamePool::Add(name.c_str());
     }
 
     rtti::IType* innerType; // 10
-    int64_t unk18;          // 18
+    void* unk18;            // 18
     CName name;             // 20
 };
 RED4EXT_ASSERT_SIZE(CRTTIScriptReferenceType, 0x28);

@@ -8,11 +8,12 @@
  * To run this plugin you need to load it with RED4ext (https://github.com/WopsS/RED4ext).
  */
 
-void SummonVehiclePlease(RED4ext::IScriptable* aContext, RED4ext::CStackFrame* aFrame, void* aOut, int64_t a4)
+void SummonVehiclePlease(RED4ext::IScriptable* aContext, RED4ext::CStackFrame* aFrame, void* aOut,
+                         const RED4ext::rtti::IType* aResultType)
 {
     RED4EXT_UNUSED_PARAMETER(aContext);
     RED4EXT_UNUSED_PARAMETER(aOut);
-    RED4EXT_UNUSED_PARAMETER(a4);
+    RED4EXT_UNUSED_PARAMETER(aResultType);
 
     aFrame->code++; // skip ParamEnd
 
@@ -42,11 +43,12 @@ void SummonVehiclePlease(RED4ext::IScriptable* aContext, RED4ext::CStackFrame* a
     }
 }
 
-void CustomFunctionTwo(RED4ext::IScriptable* aContext, RED4ext::CStackFrame* aFrame, void* aOut, int64_t a4)
+void CustomFunctionTwo(RED4ext::IScriptable* aContext, RED4ext::CStackFrame* aFrame, void* aOut,
+                       const RED4ext::rtti::IType* aResultType)
 {
     RED4EXT_UNUSED_PARAMETER(aContext);
     RED4EXT_UNUSED_PARAMETER(aOut);
-    RED4EXT_UNUSED_PARAMETER(a4);
+    RED4EXT_UNUSED_PARAMETER(aResultType);
 
     float varOne;
     RED4ext::Vector4 varTwo;

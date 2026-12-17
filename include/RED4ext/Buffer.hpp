@@ -3,6 +3,7 @@
 #include <cstdint>
 
 #include <RED4ext/Callback.hpp>
+#include <RED4ext/IO/IOContext.hpp>
 #include <RED4ext/JobQueue.hpp>
 #include <RED4ext/Memory/Allocators.hpp>
 #include <RED4ext/Memory/SharedPtr.hpp>
@@ -179,20 +180,17 @@ struct DeferredDataBufferCopyToken
     using AllocatorType = Memory::EngineAllocator;
     using LoadedCallback = Callback<void (*)(const SharedPtr<DeferredDataBufferCopyToken>&)>;
 
-    ~DeferredDataBufferCopyToken();
-
     void OnLoaded(LoadedCallback&& aCallback) const;
 
     WeakPtr<DeferredDataBufferCopyToken> self; // 00
     JobHandle job;                             // 10
     SharedPtr<RawBuffer> raw;                  // 18
-    void* unk28;                               // 28 - SharedPtr.instance
-    void* unk30;                               // 30 - SharedPtr.refCount
+    SharedPtr<IOContext> ioContext;            // 28
 };
 RED4EXT_ASSERT_SIZE(DeferredDataBufferCopyToken, 0x38);
 RED4EXT_ASSERT_OFFSET(DeferredDataBufferCopyToken, job, 0x10);
 RED4EXT_ASSERT_OFFSET(DeferredDataBufferCopyToken, raw, 0x18);
-RED4EXT_ASSERT_OFFSET(DeferredDataBufferCopyToken, unk28, 0x28);
+RED4EXT_ASSERT_OFFSET(DeferredDataBufferCopyToken, ioContext, 0x28);
 } // namespace RED4ext
 
 #ifdef RED4EXT_HEADER_ONLY

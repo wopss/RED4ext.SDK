@@ -422,15 +422,15 @@ struct HashMapHash<T, std::enable_if_t<std::is_same_v<T, TweakDBID>>>
 
 struct BlobSpan
 {
-    void* data;    // 00
-    uint32_t size; // 08
+    void* data{};    // 00
+    uint32_t size{}; // 08
 };
 RED4EXT_ASSERT_SIZE(BlobSpan, 0x10);
 
 struct BlobView
 {
-    void* data;    // 00
-    uint32_t size; // 08
+    void* data{};    // 00
+    uint32_t size{}; // 08
 };
 RED4EXT_ASSERT_SIZE(BlobView, 0x10);
 
@@ -438,8 +438,8 @@ template<typename T>
 struct BitSetDynamicBase
 {
     DynArray<T> bits; // 00
-    uint32_t size;    // 10
-    uint32_t pad14;   // 14
+    uint32_t size{};  // 10
+    uint32_t pad14{}; // 14
 };
 RED4EXT_ASSERT_SIZE(BitSetDynamicBase<uint32_t>, 0x18);
 RED4EXT_ASSERT_OFFSET(BitSetDynamicBase<uint32_t>, bits, 0x0);

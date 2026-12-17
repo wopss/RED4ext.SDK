@@ -180,6 +180,21 @@ private:
     uintptr_t* m_address;
 };
 
+namespace Detail
+{
+/**
+ * @brief Replace the virtual table pointer of an object with the native one.
+ * @tparam Hash The address hash of the virtual table.
+ * @param aInstance The object.
+ */
+template<uint32_t Hash>
+inline void SetVtbl(void* aInstance)
+{
+    static const UniversalRelocVtbl vtbl(Hash);
+    *static_cast<uintptr_t**>(aInstance) = vtbl;
+}
+} // namespace Detail
+
 } // namespace RED4ext
 
 #ifdef RED4EXT_HEADER_ONLY

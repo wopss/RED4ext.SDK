@@ -35,9 +35,9 @@ struct SSwapChainData
     uint64_t presentFenceNextCompletionFrame; // 60 - Gets assigned to presentFenceCompletionFrames[backBufferIndex]
                                               // each GpuApi::DoPresent call after the presentFence is Signaled with the
                                               // same value, auto-incremented on each call.
-    D3D12_CPU_DESCRIPTOR_HANDLE backBufferRtvs[MaxBackBuffers]; // 68
-    D3D12_CPU_DESCRIPTOR_HANDLE backBufferUavs[MaxBackBuffers]; // 80
-    Microsoft::WRL::Wrappers::Event presentFenceEvent;          // 98 - Event signaled on presentFence completion.
+    Microsoft::WRL::ComPtr<ID3D12Resource> backBuffers[MaxBackBuffers]; // 68
+    D3D12_CPU_DESCRIPTOR_HANDLE backBufferRtvs[MaxBackBuffers];         // 80
+    Microsoft::WRL::Wrappers::Event presentFenceEvent; // 98 - Event signaled on presentFence completion.
 };
 RED4EXT_ASSERT_SIZE(SSwapChainData, 0xa8);
 RED4EXT_ASSERT_OFFSET(SSwapChainData, swapChain, 0x00);
@@ -49,8 +49,8 @@ RED4EXT_ASSERT_OFFSET(SSwapChainData, windowHandle, 0x38);
 RED4EXT_ASSERT_OFFSET(SSwapChainData, presentFence, 0x40);
 RED4EXT_ASSERT_OFFSET(SSwapChainData, presentFenceCompletionFrames, 0x48);
 RED4EXT_ASSERT_OFFSET(SSwapChainData, presentFenceNextCompletionFrame, 0x60);
-RED4EXT_ASSERT_OFFSET(SSwapChainData, backBufferRtvs, 0x68);
-RED4EXT_ASSERT_OFFSET(SSwapChainData, backBufferUavs, 0x80);
+RED4EXT_ASSERT_OFFSET(SSwapChainData, backBuffers, 0x68);
+RED4EXT_ASSERT_OFFSET(SSwapChainData, backBufferRtvs, 0x80);
 RED4EXT_ASSERT_OFFSET(SSwapChainData, presentFenceEvent, 0x98);
 } // namespace GpuApi
 } // namespace RED4ext

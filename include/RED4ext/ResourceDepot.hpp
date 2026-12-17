@@ -6,6 +6,7 @@
 #include <RED4ext/Common.hpp>
 #include <RED4ext/Containers/DynArray.hpp>
 #include <RED4ext/ResourcePath.hpp>
+#include <RED4ext/SpinLock.hpp>
 
 namespace RED4ext
 {
@@ -49,14 +50,24 @@ struct ResourceDepot
 
     uint64_t unk08;                // 08
     DynArray<ArchiveGroup> groups; // 10
-    DynArray<void*> unk20;         // 20
-    CString rootPath;              // 30
-    bool hasModArchives;           // 50
+    int32_t groupsFlags;           // 20 - Sorting state of groups (bit 0 set = needs sort)
+    DynArray<void*> unk28;         // 28
+    DynArray<void*> unk38;         // 38
+    DynArray<void*> unk48;         // 48
+    DynArray<void*> unk58;         // 58
+    CString rootPath;              // 68 - Data root path
+    CString modsListPath;          // 88 - <root>\modded\mods.json
+    bool hasModArchives;           // A8 - True when modded\mods.json exists
+    DynArray<void*> unkB0;         // B0 - Elements of size 0x140
+    SpinLock lock;                 // C0
 };
-RED4EXT_ASSERT_SIZE(ResourceDepot, 0x58);
+RED4EXT_ASSERT_SIZE(ResourceDepot, 0xC8);
 RED4EXT_ASSERT_OFFSET(ResourceDepot, groups, 0x10);
-RED4EXT_ASSERT_OFFSET(ResourceDepot, rootPath, 0x30);
-RED4EXT_ASSERT_OFFSET(ResourceDepot, hasModArchives, 0x50);
+RED4EXT_ASSERT_OFFSET(ResourceDepot, groupsFlags, 0x20);
+RED4EXT_ASSERT_OFFSET(ResourceDepot, rootPath, 0x68);
+RED4EXT_ASSERT_OFFSET(ResourceDepot, modsListPath, 0x88);
+RED4EXT_ASSERT_OFFSET(ResourceDepot, hasModArchives, 0xA8);
+RED4EXT_ASSERT_OFFSET(ResourceDepot, lock, 0xC0);
 } // namespace RED4ext
 
 #ifdef RED4EXT_HEADER_ONLY

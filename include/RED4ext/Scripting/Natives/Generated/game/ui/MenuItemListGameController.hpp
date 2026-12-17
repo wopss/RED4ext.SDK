@@ -17,9 +17,9 @@ struct MenuItemListGameController : game::ui::SaveHandlingController
     static constexpr const char* NAME = "gameuiMenuItemListGameController";
     static constexpr const char* ALIAS = NAME;
 
-    uint8_t unk208[0x228 - 0x208]; // 208
+    uint8_t unk278[0x298 - 0x278]; // 278
 };
-RED4EXT_ASSERT_SIZE(MenuItemListGameController, 0x228);
+RED4EXT_ASSERT_SIZE(MenuItemListGameController, 0x298);
 } // namespace game::ui
 using gameuiMenuItemListGameController = game::ui::MenuItemListGameController;
 } // namespace RED4ext

@@ -7,6 +7,7 @@
 #include <RED4ext/Containers/DynArray.hpp>
 #include <RED4ext/Detail/AddressHashes.hpp>
 #include <RED4ext/HashMap.hpp>
+#include <RED4ext/IO/IOContext.hpp>
 #include <RED4ext/JobQueue.hpp>
 #include <RED4ext/Memory/Allocators.hpp>
 #include <RED4ext/Memory/SharedPtr.hpp>
@@ -30,16 +31,10 @@ struct ResourceToken
 
     ~ResourceToken()
     {
-        if (!IsFinished())
+        if (!IsFinished() && ioContext)
         {
-            using CancelUnk38_t = void (*)(void*);
-            static UniversalRelocFunc<CancelUnk38_t> CancelUnk38(Detail::AddressHashes::ResourceToken_CancelUnk38);
-            CancelUnk38(unk38);
+            ioContext->RequestCancel();
         }
-
-        using DestructUnk38_t = void (*)(void**);
-        static UniversalRelocFunc<DestructUnk38_t> DestructUnk38(Detail::AddressHashes::ResourceToken_DestructUnk38);
-        DestructUnk38(&unk38);
     }
 
     /**
@@ -103,8 +98,7 @@ struct ResourceToken
     DynArray<SharedPtr<ResourceToken<>>> dependencies; // 10
     SharedSpinLock lock;                               // 20
     Handle<T> resource;                                // 28
-    void* unk38;                                       // 38 - SharedPtr<Unk38>.instance
-    void* unk40;                                       // 40 - SharedPtr<Unk38>.refCount
+    SharedPtr<IOContext> ioContext;                    // 38
     ResourcePath path;                                 // 48
     JobHandle job;                                     // 50
     volatile int32_t finished;                         // 58
@@ -115,7 +109,7 @@ struct ResourceToken
 };
 RED4EXT_ASSERT_SIZE(ResourceToken<>, 0x60);
 RED4EXT_ASSERT_OFFSET(ResourceToken<>, resource, 0x28);
-RED4EXT_ASSERT_OFFSET(ResourceToken<>, unk38, 0x38);
+RED4EXT_ASSERT_OFFSET(ResourceToken<>, ioContext, 0x38);
 RED4EXT_ASSERT_OFFSET(ResourceToken<>, finished, 0x58);
 RED4EXT_ASSERT_OFFSET(ResourceToken<>, error, 0x5C);
 
@@ -202,13 +196,10 @@ struct ResourceLoader
     template<typename T = CResource>
     SharedPtr<ResourceToken<T>> LoadAsync(ResourcePath aPath)
     {
-        using LoadAsync_t = uintptr_t (*)(ResourceLoader*, SharedPtr<ResourceToken<T>>&, ResourcePath);
-        static UniversalRelocFunc<LoadAsync_t> func(Detail::AddressHashes::ResourceLoader_IssueLoadingRequestByPath);
+        ResourceRequest request;
+        request.path = aPath;
 
-        SharedPtr<ResourceToken<T>> token;
-        func(this, token, aPath);
-
-        return token;
+        return LoadAsync<T>(request);
     }
 
     template<typename T = CResource>

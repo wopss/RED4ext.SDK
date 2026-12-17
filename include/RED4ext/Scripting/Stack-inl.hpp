@@ -45,8 +45,7 @@ RED4EXT_INLINE RED4ext::CStack::CStack(void* aContext, CStackType* aArgs, uint32
     , argsCount(aArgsCount)
     , result(aResult)
 {
-    static UniversalRelocVtbl vtbl(Detail::AddressHashes::CStack_vtbl);
-    *reinterpret_cast<uintptr_t**>(this) = vtbl;
+    Detail::SetVtbl<Detail::AddressHashes::CStack_vtbl>(this);
 }
 
 RED4EXT_INLINE RED4ext::CStackFrame::CStackFrame(IScriptable* aContext, char* aCode, void* aUnk)
@@ -80,7 +79,7 @@ RED4EXT_INLINE RED4ext::CStackFrame::CStackFrame(IScriptable* aContext, char* aC
 
 RED4EXT_INLINE RED4ext::CStackFrame::~CStackFrame()
 {
-    using func_t = void (*)(CStackFrame*);
-    static UniversalRelocFunc<func_t> dtor(Detail::AddressHashes::CStackFrame_dtor);
-    dtor(this);
+    using func_t = void (*)(void*);
+    static UniversalRelocFunc<func_t> clear(Detail::AddressHashes::CStackFrame_ClearCallMap);
+    clear(unk68);
 }

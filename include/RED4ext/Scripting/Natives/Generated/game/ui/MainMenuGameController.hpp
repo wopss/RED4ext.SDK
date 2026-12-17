@@ -19,12 +19,12 @@ struct MainMenuGameController : game::ui::MenuItemListGameController
     static constexpr const char* NAME = "gameuiMainMenuGameController";
     static constexpr const char* ALIAS = "MainMenuGameController";
 
-    game::ui::SendModInfoToUpdateCallback NeedToDisplayStartupUpdateModsPopup; // 228
-    uint8_t unk260[0x268 - 0x260]; // 260
-    ink::CompoundWidgetReference backgroundContainer; // 268
-    uint8_t unk280[0x2C0 - 0x280]; // 280
+    game::ui::SendModInfoToUpdateCallback NeedToDisplayStartupUpdateModsPopup; // 298
+    uint8_t unk2D0[0x2D8 - 0x2D0]; // 2D0
+    ink::CompoundWidgetReference backgroundContainer; // 2D8
+    uint8_t unk2F0[0x330 - 0x2F0]; // 2F0
 };
-RED4EXT_ASSERT_SIZE(MainMenuGameController, 0x2C0);
+RED4EXT_ASSERT_SIZE(MainMenuGameController, 0x330);
 } // namespace game::ui
 using gameuiMainMenuGameController = game::ui::MainMenuGameController;
 using MainMenuGameController = game::ui::MainMenuGameController;

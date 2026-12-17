@@ -22,7 +22,9 @@ struct TrafficNullAreaDynamicBlockade
     DynArray<uint64_t> offmeshLinks; // 08
     DynArray<world::TrafficLaneUID> affectedTrafficLanes; // 18
     bool permanentlyEnabledByDefault; // 28
-    uint8_t unk29[0x30 - 0x29]; // 29
+    bool disableAutodrive; // 29
+    bool disableGPS; // 2A
+    uint8_t unk2B[0x30 - 0x2B]; // 2B
 };
 RED4EXT_ASSERT_SIZE(TrafficNullAreaDynamicBlockade, 0x30);
 } // namespace world
