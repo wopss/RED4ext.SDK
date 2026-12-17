@@ -65,7 +65,7 @@ struct CClass : rtti::IType
     CName GetComputedName() const final;                                              // 30
     void Construct(void* aMemory) const final;                                        // 38
     void Destruct(void* aMemory) const final;                                         // 40
-    bool Unserialize(BaseStream* aStream, void* aInstance, int64_t a3) const final;   // 60
+    bool Serialize(BaseStream* aStream, void* aInstance, int64_t a3) const final;     // 60
     bool ToString(const void* aInstance, CString& aOut) const final;                  // 68
     bool sub_80(int64_t a1, void* aInstance) final;                                   // 80
     bool sub_88(int64_t a1, void* aInstance) final;                                   // 88
