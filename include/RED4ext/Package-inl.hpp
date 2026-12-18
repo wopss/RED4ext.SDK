@@ -27,7 +27,7 @@ RED4EXT_INLINE void RED4ext::PackageStream::Seek(uint64_t aOffset)
     position = OnSeek(aOffset);
 }
 
-RED4ext::PackageLayoutLoader::PackageLayoutLoader(void* aBuffer, uint32_t aSize)
+RED4EXT_INLINE RED4ext::PackageLayoutLoader::PackageLayoutLoader(void* aBuffer, uint32_t aSize)
     : buffer(aBuffer)
     , size(aSize)
 {
