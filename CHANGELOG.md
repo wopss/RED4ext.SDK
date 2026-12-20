@@ -69,6 +69,7 @@ and this project adheres to
   `PackageTypeSerializerDictionary`, `PackageErrorReporter`,
   `PackageObjectLoaderJobDispatcher`, `PackageResourceImportType` and
   `PackageSerializeTypeParameter` (#240).
+- Add `ArchiveScope::PatchBase` and `ArchiveScope::PatchExtra` (#250).
 
 ### Changed
 
@@ -110,6 +111,7 @@ and this project adheres to
   being trivially copyable (#239).
 - Remove redundant assignment operator for `NodeRef`, which had prevented it
   from being trivially copyable (#240).
+- Remove `ArchiveScope::Patch` (#250).
 
 ### Fixed
 
