@@ -16,6 +16,10 @@ and this project adheres to
 - Add `Free()` method to `Memory::Vault` class (#241).
 - Add `CScriptNativeFunctionMap` class (#241).
 - Add `Detail::SetVtbl()` function (#241).
+- Add `FileManager`, an interface for accessing the file system (#250).
+- Add `CScriptedDataEnvironment` representing compiled script blob (#250).
+- Add `CScriptDataBinder` responsible for linking and creating script data (#250).
+- Add `ModEnv` representing a script mod environment (#250).
 
 ### Changed
 
