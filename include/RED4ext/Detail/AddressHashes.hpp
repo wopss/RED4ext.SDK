@@ -210,6 +210,10 @@ constexpr std::uint32_t EntityLayoutLoader_Load = 1285757088;
 constexpr std::uint32_t PackageLayoutLoader_Load = 3410956665;
 #pragma endregion
 
+#pragma region FileManager
+constexpr std::uint32_t FileManager_Instance = 3788966949UL; // GFileManager
+#pragma endregion
+
 #pragma region ResourceDepot
 constexpr std::uint32_t ResourceDepot = 0x659A0FC7;
 #pragma endregion
