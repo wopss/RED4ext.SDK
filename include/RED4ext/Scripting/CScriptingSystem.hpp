@@ -10,7 +10,7 @@
 namespace RED4ext
 {
 struct ModEnv
-{2
+{
     CString blobPath;              // 00
     CString modDir;                // 20
     DynArray<uint32_t> unk40;      // 40
