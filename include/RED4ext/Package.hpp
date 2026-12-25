@@ -254,12 +254,12 @@ struct EntityLayout
 
     [[nodiscard]] bool IsEmpty() const;
 
-    int16_t rootIndex;  // 00 - Set to 0 if package contains root Entity, otherwise -1
-    Span<CRUID> cruids; // 08
-    Package package;    // 18
+    int16_t entityIndex; // 00 - Set to 0 if package contains Entity, otherwise -1
+    Span<CRUID> cruids;  // 08
+    Package package;     // 18
 };
 RED4EXT_ASSERT_SIZE(EntityLayout, 0x70);
-RED4EXT_ASSERT_OFFSET(EntityLayout, rootIndex, 0x0);
+RED4EXT_ASSERT_OFFSET(EntityLayout, entityIndex, 0x0);
 RED4EXT_ASSERT_OFFSET(EntityLayout, cruids, 0x8);
 RED4EXT_ASSERT_OFFSET(EntityLayout, package, 0x18);
 

@@ -65,7 +65,7 @@ RED4EXT_INLINE void RED4ext::PackageLayoutLoader::Load(Package& aOut)
 }
 
 RED4EXT_INLINE RED4ext::EntityLayout::EntityLayout()
-    : rootIndex(-1)
+    : entityIndex(-1)
 {
 }
 
