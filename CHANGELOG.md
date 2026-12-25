@@ -20,6 +20,7 @@ and this project adheres to
 - Add `CScriptedDataEnvironment` representing compiled script blob (#250).
 - Add `CScriptDataBinder` responsible for linking and creating script data (#250).
 - Add `ModEnv` representing a script mod environment (#250).
+- Add `ArchiveScope::PatchBase` and `ArchiveScope::PatchExtra` (#250).
 
 ### Changed
 
@@ -33,6 +34,10 @@ and this project adheres to
 - Rename `ResourceToken::unk38` to `ioContext` (#241).
 - Change type of `ResourceToken::ioContext` to `SharedPtr<IOContext>` (#241).
 - Rename `EntityLayout::rootIndex` to `entityIndex` (#250).
+
+### Removed
+
+- Remove `ArchiveScope::Patch` (#250).
 
 ## [1.1.0] - 2026-12-09
 
@@ -74,7 +79,6 @@ and this project adheres to
   `PackageTypeSerializerDictionary`, `PackageErrorReporter`,
   `PackageObjectLoaderJobDispatcher`, `PackageResourceImportType` and
   `PackageSerializeTypeParameter` (#240).
-- Add `ArchiveScope::PatchBase` and `ArchiveScope::PatchExtra` (#250).
 
 ### Changed
 
@@ -116,7 +120,6 @@ and this project adheres to
   being trivially copyable (#239).
 - Remove redundant assignment operator for `NodeRef`, which had prevented it
   from being trivially copyable (#240).
-- Remove `ArchiveScope::Patch` (#250).
 
 ### Fixed
 
