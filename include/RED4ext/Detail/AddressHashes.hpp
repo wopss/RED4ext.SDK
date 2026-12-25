@@ -96,6 +96,27 @@ constexpr std::uint32_t CRTTIScriptReferenceType_vtbl = 3894676671UL;
 constexpr std::uint32_t CRTTISystem_Get = 0x4A610F64;
 #pragma endregion
 
+#pragma region CScriptDataBinder
+constexpr std::uint32_t CScriptDataBinder_BindScripts = 2053055832; // CScriptDataBinder::BindScripts
+constexpr std::uint32_t CScriptDataBinder_BindAllMods = 2335911924; // CScriptDataBinder::BindAllMods
+constexpr std::uint32_t CScriptDataBinder_CreateBitfield = 487007291; // CScriptDataBinder::CreateBitfield
+constexpr std::uint32_t CScriptDataBinder_CreateClass = 1040327137; // CScriptDataBinder::CreateClass
+constexpr std::uint32_t CScriptDataBinder_CreateEnum = 4171309343; // CScriptDataBinder::CreateEnum
+constexpr std::uint32_t CScriptDataBinder_CreateFunction = 777921665; // CScriptDataBinder::CreateFunction
+constexpr std::uint32_t CScriptDataBinder_CreateFunctions = 3449694775; // CScriptDataBinder::CreateFunctions
+constexpr std::uint32_t CScriptDataBinder_CreateProperties = 3630769678; // CScriptDataBinder::CreateClassProperties
+constexpr std::uint32_t CScriptDataBinder_ResolveImports = 2952800760; // CScriptDataBinder::ResolveImports
+constexpr std::uint32_t CScriptDataBinder_ResolveTypeRefs = 1666326197; // CScriptDataBinder::ResolveTypeRefs
+constexpr std::uint32_t CScriptDataBinder_LoadOpcodes = 465573805; // CScriptDataBinder::LoadOpcodes
+#pragma endregion
+
+#pragma region CScriptedDataEnvironment
+constexpr std::uint32_t CScriptedDataEnvironment_GetAllObjects = 1354309996; // CScriptedDataEnvironment::GetAllObjects
+constexpr std::uint32_t CScriptedDataEnvironment_Load = 3761639893; // CScriptedDataEnvironment::Load
+constexpr std::uint32_t CScriptedDataEnvironment_ctor = 3991604425; // CScriptedDataEnvironment::CScriptedDataEnvironment
+constexpr std::uint32_t CScriptedDataEnvironment_dtor = 3993832650; // CScriptedDataEnvironment::~CScriptedDataEnvironment
+#pragma endregion
+
 #pragma region CScriptNativeFunctionMap
 constexpr std::uint32_t CScriptNativeFunctionMap_NativeFunctions = 0x5A7D28A9; // CScriptNativeFunctionMap::s_nativeFunctions
 constexpr std::uint32_t CScriptNativeFunctionMap_NativeGlobals = 0x39532858; // CScriptNativeFunctionMap::s_nativeGlobals
@@ -208,6 +229,10 @@ constexpr std::uint32_t EntityLayoutLoader_Load = 1285757088;
 
 #pragma region PackageLayoutLoader
 constexpr std::uint32_t PackageLayoutLoader_Load = 3410956665;
+#pragma endregion
+
+#pragma region FileManager
+constexpr std::uint32_t FileManager_Instance = 3788966949UL; // GFileManager
 #pragma endregion
 
 #pragma region ResourceDepot

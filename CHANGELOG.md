@@ -16,6 +16,11 @@ and this project adheres to
 - Add `Free()` method to `Memory::Vault` class (#241).
 - Add `CScriptNativeFunctionMap` class (#241).
 - Add `Detail::SetVtbl()` function (#241).
+- Add `FileManager`, an interface for accessing the file system (#250).
+- Add `CScriptedDataEnvironment` representing compiled script blob (#250).
+- Add `CScriptDataBinder` responsible for linking and creating script data (#250).
+- Add `ModEnv` representing a script mod environment (#250).
+- Add `ArchiveScope::PatchBase` and `ArchiveScope::PatchExtra` (#250).
 
 ### Changed
 
@@ -28,6 +33,11 @@ and this project adheres to
 - Split `CString::length` into the `length` and `storage` bit-fields (#241).
 - Rename `ResourceToken::unk38` to `ioContext` (#241).
 - Change type of `ResourceToken::ioContext` to `SharedPtr<IOContext>` (#241).
+- Rename `EntityLayout::rootIndex` to `entityIndex` (#250).
+
+### Removed
+
+- Remove `ArchiveScope::Patch` (#250).
 
 ## [1.1.0] - 2026-12-09
 

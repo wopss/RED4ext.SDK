@@ -23,10 +23,11 @@ RED4EXT_ASSERT_OFFSET(Archive, path, 0x10);
 enum class ArchiveScope : uint32_t
 {
     Invalid = 0,
-    Content = 1, // archive\pc\content
-    DLC = 2,     // archive\pc\dlc
-    Patch = 3,   // archive\pc\patch
-    Mod = 6,     // archive\pc\mod + mods\*\archives
+    Content = 1,    // archive\pc\content
+    DLC = 2,        // archive\pc\ep1
+    PatchBase = 4,  // archive\pc\patch (basegame_*, audio_*, lang_*)
+    PatchExtra = 5, // archive\pc\patch (patch_*)
+    Mod = 6,        // archive\pc\mod + mods\*\archives + mod.io
 };
 
 struct ArchiveGroup
