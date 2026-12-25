@@ -295,13 +295,13 @@ struct PackageObjectLoaderParameter
 
     Package package;               // 00
     ResourceLoader* loader;        // 58
-    bool disablePostLoad;          // 60 - See ObjectPackageExtractor
-    bool disableImports;           // 61 - See ObjectPackageExtractor
-    bool disablePreInitialization; // 62 - See ObjectPackageExtractor
+    bool disablePostLoad;          // 60 - See PackageObjectLoader
+    bool disableImports;           // 61 - See PackageObjectLoader
+    bool disablePreInitialization; // 62 - See PackageObjectLoader
     uint8_t unk63;                 // 63
     uint8_t unk64;                 // 64
     BitSetDynamic unk68;           // 68
-    RawBuffer unk80;               // 80 - Moved to ObjectPackageExtractor in ctor
+    RawBuffer unk80;               // 80 - Moved to PackageObjectLoader in ctor
 };
 RED4EXT_ASSERT_SIZE(PackageObjectLoaderParameter, 0xA0);
 RED4EXT_ASSERT_OFFSET(PackageObjectLoaderParameter, loader, 0x58);
