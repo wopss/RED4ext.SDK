@@ -32,6 +32,7 @@ and this project adheres to
 - Split `CString::length` into the `length` and `storage` bit-fields (#241).
 - Rename `ResourceToken::unk38` to `ioContext` (#241).
 - Change type of `ResourceToken::ioContext` to `SharedPtr<IOContext>` (#241).
+- Rename `EntityLayout::rootIndex` to `entityIndex` (#250).
 
 ## [1.1.0] - 2026-12-09
 
